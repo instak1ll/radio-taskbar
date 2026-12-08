@@ -1,0 +1,245 @@
+# Genera las imagenes del repositorio y de la ficha de Microsoft Store.
+#   python tools\imagenes-tienda.py
+#
+# - assets\logo.png           logo para el README
+# - assets\banner.png         cabecera 1280x640
+# - assets\app.png            el panel tal cual
+# - assets\genres.png         la rejilla de generos
+# - assets\stations.png       emisoras dentro de un genero
+# - assets\settings.png       ajustes e idiomas
+# - assets\bar.png            la pildora de la barra
+# - store\assets\logo-*.png   logos 44, 50, 150, 300, 620 y 1080
+# - store\assets\tile-*.png   mosaicos 310x150 y 620x300
+# - store\assets\screenshots\*.png   capturas 1366x768 para la Store
+import os
+import sys
+
+from PIL import Image, ImageDraw, ImageFont
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS = os.path.join(RAIZ, 'docs')
+ASSETS = os.path.join(RAIZ, 'assets')
+TIENDA = os.path.join(RAIZ, 'store', 'assets')
+CAPTURAS = os.path.join(TIENDA, 'screenshots')
+
+MORADO = (124, 92, 255)
+CIAN = (34, 211, 238)
+FONDO_ARRIBA = (11, 12, 22)
+FONDO_ABAJO = (20, 16, 44)
+BLANCO = (240, 246, 252)
+GRIS = (154, 163, 178)
+VERDE = (62, 213, 152)
+
+import importlib.util  # noqa: E402
+
+_ruta_icono = os.path.join(RAIZ, 'build', 'hacer-icono.py')
+_spec = importlib.util.spec_from_file_location('hacer_icono', _ruta_icono)
+_hacer = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_hacer)
+dibujar_icono = _hacer.dibujar
+
+
+def fuente(nombre, tam):
+    rutas = [
+        os.path.join('C:\\Windows\\Fonts', nombre),
+        os.path.join('C:\\Windows\\Fonts', 'segoeui.ttf'),
+    ]
+    for ruta in rutas:
+        try:
+            return ImageFont.truetype(ruta, tam)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def fondo(tam, arriba=FONDO_ARRIBA, abajo=FONDO_ABAJO):
+    ancho, alto = tam
+    img = Image.new('RGBA', tam, (0, 0, 0, 255))
+    d = ImageDraw.Draw(img)
+    for y in range(alto):
+        t = y / max(1, alto - 1)
+        color = (
+            int(arriba[0] + (abajo[0] - arriba[0]) * t),
+            int(arriba[1] + (abajo[1] - arriba[1]) * t),
+            int(arriba[2] + (abajo[2] - arriba[2]) * t),
+            255,
+        )
+        d.line([(0, y), (ancho, y)], fill=color)
+    return img
+
+
+def brillo(img, centro, radio, color, alfa_max=70):
+    """Mancha de luz suave, para que el fondo no sea un plano muerto."""
+    capa = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(capa)
+    pasos = 26
+    for i in range(pasos, 0, -1):
+        r = int(radio * i / pasos)
+        a = int(alfa_max * (1 - i / pasos) ** 2)
+        d.ellipse([centro[0] - r, centro[1] - r, centro[0] + r, centro[1] + r], fill=color + (a,))
+    img.alpha_composite(capa)
+
+
+def pegar_texto(d, xy, texto, f, color=BLANCO, espaciado=8):
+    x, y = xy
+    for linea in texto.split('\n'):
+        d.text((x, y), linea, font=f, fill=color)
+        y += f.size + espaciado
+    return y
+
+
+def captura_store(destino, titulo, subtitulo, panel, barra, con_barra=True):
+    W, H = 1366, 768
+    img = fondo((W, H), (9, 10, 18), (24, 18, 52))
+    brillo(img, (250, 620), 460, MORADO, 90)
+    brillo(img, (1180, 120), 380, CIAN, 60)
+    d = ImageDraw.Draw(img)
+
+    f_titulo = fuente('segoeuib.ttf', 46)
+    f_sub = fuente('segoeui.ttf', 22)
+    f_pie = fuente('segoeui.ttf', 18)
+
+    pegar_texto(d, (86, 190), titulo, f_titulo, BLANCO, 6)
+    y = 190 + (f_titulo.size + 6) * (titulo.count('\n') + 1) + 14
+    d.rounded_rectangle([86, y, 86 + 92, y + 5], radius=2, fill=CIAN)
+    y += 34
+    pegar_texto(d, (86, y), subtitulo, f_sub, GRIS, 10)
+
+    # Marca pequena arriba a la izquierda.
+    icono = dibujar_icono(44)
+    img.alpha_composite(icono, (86, 96))
+    d.text((142, 106), 'Radio Taskbar', font=fuente('segoeuib.ttf', 22), fill=BLANCO)
+
+    px = W - 470 - 56
+    py = 44
+    if panel is not None:
+        im = Image.open(os.path.join(DOCS, panel)).convert('RGBA')
+        img.alpha_composite(im, (px, py))
+        py += im.size[1] + 8
+    if con_barra and barra:
+        im = Image.open(os.path.join(DOCS, barra)).convert('RGBA')
+        img.alpha_composite(im, (px, py))
+
+    d.text((86, H - 54), 'instak1ll.github.io/radio-taskbar', font=f_pie, fill=(110, 118, 136))
+    img.convert('RGB').save(destino, 'PNG', optimize=True)
+    print('captura:', os.path.relpath(destino, RAIZ))
+
+
+def main():
+    for carpeta in (ASSETS, TIENDA, CAPTURAS):
+        os.makedirs(carpeta, exist_ok=True)
+
+    # ---------- Logos ----------
+    dibujar_icono(1080).save(os.path.join(ASSETS, 'logo.png'))
+    dibujar_icono(256).save(os.path.join(ASSETS, 'logo-256.png'))
+    for tam in (44, 50, 150, 300, 620, 1080):
+        dibujar_icono(tam).save(os.path.join(TIENDA, f'logo-{tam}.png'))
+        print('logo:', tam)
+
+    # ---------- Mosaicos de la Store ----------
+    for ancho, alto, nombre in ((310, 150, 'tile-310x150.png'), (620, 300, 'tile-620x300.png')):
+        base = fondo((ancho, alto), (28, 18, 62), (10, 12, 24))
+        brillo(base, (int(ancho * 0.82), int(alto * 0.2)), int(alto * 0.7), CIAN, 70)
+        d = ImageDraw.Draw(base)
+        lado = int(alto * 0.52)
+        icono = dibujar_icono(lado)
+        base.alpha_composite(icono, (int(ancho * 0.07), (alto - lado) // 2))
+        f1 = fuente('segoeuib.ttf', max(15, int(alto * 0.17)))
+        f2 = fuente('segoeui.ttf', max(11, int(alto * 0.11)))
+        x = int(ancho * 0.07) + lado + int(ancho * 0.05)
+        d.text((x, int(alto * 0.30)), 'Radio Taskbar', font=f1, fill=BLANCO)
+        d.text((x, int(alto * 0.30) + f1.size + 6), '833 emisoras · gratis', font=f2, fill=CIAN)
+        base.convert('RGB').save(os.path.join(TIENDA, nombre), 'PNG', optimize=True)
+        print('mosaico:', nombre)
+
+    # ---------- Imagenes del README ----------
+    for origen, destino in (
+        ('radio-3-panel.png', 'genres.png'),
+        ('radio-4-genero.png', 'stations.png'),
+        ('radio-5-ajustes.png', 'settings.png'),
+        ('radio-6-ingles.png', 'english.png'),
+        ('radio-7-chino.png', 'chinese.png'),
+        ('radio-8-arabe.png', 'arabic.png'),
+    ):
+        Image.open(os.path.join(DOCS, origen)).save(os.path.join(ASSETS, destino))
+
+    panel = Image.open(os.path.join(DOCS, 'radio-3-panel.png')).convert('RGBA')
+    barra = Image.open(os.path.join(DOCS, 'radio-0-barra.png')).convert('RGBA')
+
+    # Barra sobre una franja de barra de tareas, ampliada para que se vea.
+    franja = fondo((1120, 240), (14, 16, 26), (24, 28, 44))
+    brillo(franja, (560, 200), 420, MORADO, 60)
+    d = ImageDraw.Draw(franja)
+    d.rounded_rectangle([0, 168, 1120, 240], radius=0, fill=(20, 23, 34, 255))
+    grande = barra.resize((barra.width * 2, barra.height * 2), Image.LANCZOS)
+    franja.alpha_composite(grande, (int((1120 - grande.width) / 2), 168 + (72 - grande.height) // 2))
+    franja.convert('RGB').save(os.path.join(ASSETS, 'bar.png'), 'PNG', optimize=True)
+
+    # Cabecera 1280x640.
+    hero = fondo((1280, 640), (10, 11, 20), (26, 18, 54))
+    brillo(hero, (240, 560), 430, MORADO, 95)
+    brillo(hero, (1080, 100), 340, CIAN, 55)
+    d = ImageDraw.Draw(hero)
+    icono = dibujar_icono(96)
+    hero.alpha_composite(icono, (80, 74))
+    d.text((196, 96), 'Radio Taskbar', font=fuente('segoeuib.ttf', 40), fill=BLANCO)
+    d.text((80, 218), 'Radio gratis en la', font=fuente('segoeuib.ttf', 52), fill=BLANCO)
+    d.text((80, 278), 'barra de tareas', font=fuente('segoeuib.ttf', 52), fill=BLANCO)
+    d.text((80, 352), '833 emisoras · 19 géneros · 12 idiomas', font=fuente('segoeui.ttf', 22), fill=CIAN)
+    d.text((80, 392), 'Sin cuenta, sin anuncios, sin telemetría.', font=fuente('segoeui.ttf', 22), fill=GRIS)
+    d.text((80, 432), 'Windows 10 y 11 · MIT', font=fuente('segoeui.ttf', 22), fill=GRIS)
+
+    escala = 0.72
+    p = panel.resize((int(panel.width * escala), int(panel.height * escala)), Image.LANCZOS)
+    px, py = 790, 40
+    hero.alpha_composite(p, (px, py))
+    b = barra.resize((int(barra.width * escala), int(barra.height * escala)), Image.LANCZOS)
+    hero.alpha_composite(b, (px, py + p.height + 8))
+    hero.convert('RGB').save(os.path.join(ASSETS, 'banner.png'), 'PNG', optimize=True)
+    print('cabecera lista')
+
+    Image.open(os.path.join(DOCS, 'radio-3-panel.png')).save(os.path.join(ASSETS, 'app.png'))
+
+    # ---------- Capturas de la Store (1366x768) ----------
+    captura_store(os.path.join(CAPTURAS, '01-panel.png'),
+                  'Radio gratis en tu\nbarra de tareas',
+                  '833 emisoras reales · 19 géneros · 12 idiomas',
+                  'radio-3-panel.png', 'radio-0-barra.png')
+    captura_store(os.path.join(CAPTURAS, '02-ingles.png'),
+                  'Free radio, right in\nyour taskbar',
+                  '833 stations · 19 genres · no account, no ads',
+                  'radio-6-ingles.png', 'radio-2-sonando.png')
+    captura_store(os.path.join(CAPTURAS, '03-emisoras.png'),
+                  'Emisoras comprobadas\nuna a una',
+                  'Si no suena, no entra al catálogo',
+                  'radio-4-genero.png', 'radio-2-sonando.png')
+    captura_store(os.path.join(CAPTURAS, '04-idiomas.png'),
+                  '12 idiomas,\ntambién el tuyo',
+                  'Español, English, Français, Deutsch, Русский, Italiano…',
+                  'radio-7-chino.png', 'radio-0-barra.png')
+
+    captura_store(os.path.join(CAPTURAS, '05-ajustes.png'),
+                  'A tu manera\ny sin ruido',
+                  'Idioma, seguir a la emisora, reanudar al abrir',
+                  'radio-5-ajustes.png', 'radio-0-barra.png')
+
+    # 06: la pildora sola, grande, sobre una franja de barra de tareas.
+    W, H = 1366, 768
+    img = fondo((W, H), (9, 10, 18), (24, 18, 52))
+    brillo(img, (300, 640), 480, MORADO, 90)
+    brillo(img, (1150, 110), 360, CIAN, 55)
+    d = ImageDraw.Draw(img)
+    pegar_texto(d, (86, 150), 'Una píldora en la barra\ny nada más', fuente('segoeuib.ttf', 46), BLANCO, 6)
+    pegar_texto(d, (86, 300), 'Play, pausa, emisora, volumen.\nTodo a un clic, sin abrir ventanas.', fuente('segoeui.ttf', 22), GRIS, 10)
+    icono = dibujar_icono(44)
+    img.alpha_composite(icono, (86, 84))
+    d.text((142, 94), 'Radio Taskbar', font=fuente('segoeuib.ttf', 22), fill=BLANCO)
+    d.rounded_rectangle([0, H - 116, W, H], radius=0, fill=(20, 23, 34, 255))
+    grande = barra.resize((barra.width * 2, barra.height * 2), Image.LANCZOS)
+    img.alpha_composite(grande, (int((W - grande.width) / 2), H - 116 + (116 - grande.height) // 2))
+    img.convert('RGB').save(os.path.join(CAPTURAS, '06-barra.png'), 'PNG', optimize=True)
+    print('captura: 06-barra.png')
+
+
+if __name__ == '__main__':
+    main()

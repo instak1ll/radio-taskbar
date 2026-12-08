@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title></title>
+<style>
+    :root{
+      --bg:#08080f; --text:#f3f0ff; --muted:#a39cbd;
+      --accent:#b79dff; --accent2:#7dd3fc; --accent3:#f0abfc;
+      --line:rgba(255,255,255,.10); --panel:rgba(255,255,255,.05); --panel2:rgba(255,255,255,.085);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;background:transparent;overflow:hidden;user-select:none}
+    body{
+      font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+      color:var(--text);padding:3px;
+    }
+    /* La tarjeta redondeada es la ventana entera: asi el panel parece un menu. */
+    #panel{
+      height:100%;border-radius:18px;overflow:hidden;position:relative;
+      background:
+        radial-gradient(120% 80% at 12% 0%, rgba(124,92,255,.30), transparent 62%),
+        radial-gradient(110% 80% at 92% 100%, rgba(14,116,144,.28), transparent 60%),
+        #0a0a13;
+      border:1px solid var(--line);
+      box-shadow:0 24px 60px rgba(0,0,0,.55);
+      display:flex;flex-direction:column;
+    }
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 12px}
+    .marca{display:flex;align-items:center;gap:10px;min-width:0}
+    .logo{
+      width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;
+      background:linear-gradient(135deg,#7c5cff,#22d3ee 60%,#f0abfc);
+      box-shadow:0 6px 18px rgba(124,92,255,.35);
+    }
+    .logo svg{width:18px;height:18px}
+    h1{font-size:14.5px;font-weight:650;letter-spacing:.2px}
+    .sub{font-size:11px;color:var(--muted);margin-top:1px}
+    .acciones{display:flex;gap:6px;flex:none}
+    .icono{
+      width:26px;height:26px;border-radius:8px;border:1px solid var(--line);
+      background:var(--panel);color:var(--muted);cursor:pointer;display:grid;place-items:center;
+    }
+    .icono:hover{background:var(--panel2);color:var(--text)}
+    .icono.activo{background:var(--panel2);color:var(--text);border-color:rgba(183,157,255,.5)}
+    .icono svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+    /* Ahora suena */
+    .ahora{padding:0 18px 14px}
+    .eyebrow{font-size:9.5px;letter-spacing:2.2px;color:var(--accent3);font-weight:700;margin-bottom:6px}
+    .fila{display:flex;align-items:center;gap:12px}
+    .ecualizador{display:flex;align-items:flex-end;gap:3px;height:26px;flex:none}
+    .ecualizador span{
+      display:block;width:4px;border-radius:2px;height:100%;
+      transform:scaleY(0.3);transform-origin:bottom;
+      background:linear-gradient(180deg,var(--accent2),var(--accent));
+      /* Capa en el compositor: mismo motivo que la barra. El hilo principal
+         puede ir saturado y el baile no se atrasa ni un tick. */
+      will-change:transform;contain:layout style;
+    }
+    .ecualizador span:nth-child(2){ }
+    .ecualizador span:nth-child(3){ }
+    .ecualizador span:nth-child(4){ }
+    .ecualizador span:nth-child(5){ }
+    /* El eco lo mueve el COMPOSITOR de la GPU: transform continuo, capa propia,
+       cero dependecia del hilo principal. Con el setInterval de panel.js cada
+       tanda de tarjetas o tecla del buscador se comia el hilo y el baile se
+       atrasaba hasta parecer parado. Duraciones distintas por barra: el
+       conjunto no se ve como un metronomo. */
+    .sonando .ecualizador span { animation: eco1 .9s ease-in-out infinite; }
+    .sonando .ecualizador span:nth-child(2) { animation-name: eco2; animation-duration: .72s; animation-delay: -.2s; }
+    .sonando .ecualizador span:nth-child(3) { animation-name: eco3; animation-duration: 1.05s; animation-delay: -.45s; }
+    .sonando .ecualizador span:nth-child(4) { animation-name: eco4; animation-duration: .8s; animation-delay: -.6s; }
+    .sonando .ecualizador span:nth-child(5) { animation-name: eco5; animation-duration: 1.18s; animation-delay: -.35s; }
+    @keyframes eco1 { 0%, 100% { transform: scaleY(0.35) } 30% { transform: scaleY(1) } 55% { transform: scaleY(0.5) } 78% { transform: scaleY(0.85) } }
+    @keyframes eco2 { 0%, 100% { transform: scaleY(0.9) } 26% { transform: scaleY(0.3) } 52% { transform: scaleY(1) } 76% { transform: scaleY(0.45) } }
+    @keyframes eco3 { 0%, 100% { transform: scaleY(0.55) } 33% { transform: scaleY(0.95) } 60% { transform: scaleY(0.3) } 82% { transform: scaleY(1) } }
+    @keyframes eco4 { 0%, 100% { transform: scaleY(0.75) } 28% { transform: scaleY(0.4) } 64% { transform: scaleY(1) } 84% { transform: scaleY(0.6) } }
+    @keyframes eco5 { 0%, 100% { transform: scaleY(0.45) } 35% { transform: scaleY(0.9) } 58% { transform: scaleY(0.3) } 80% { transform: scaleY(0.95) } }
+    .titulo{min-width:0;flex:1}
+    .titulo h2{font-size:17px;line-height:1.1;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .titulo p{font-size:11.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #estado{font-size:11px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:6px}
+    #punto{width:7px;height:7px;border-radius:50%;background:#6b6780;box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+    #estado.ok #punto{background:#86efac}
+    #estado.busy #punto{background:var(--accent2);animation:pulso 1s ease-in-out infinite}
+    @keyframes pulso{0%,100%{opacity:1}50%{opacity:.35}}
+
+    .volumen{display:flex;align-items:center;gap:9px;padding:0 18px 12px;color:var(--muted)}
+    .volumen svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+    input[type=range]{
+      -webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:4px;
+      background:rgba(255,255,255,.16);outline:none;cursor:pointer;
+    }
+    input[type=range]::-webkit-slider-thumb{
+      -webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+      background:var(--text);box-shadow:0 0 0 3px rgba(183,157,255,.25);cursor:pointer;
+    }
+
+    /* Barra de navegacion: generos, emisoras de un genero o ajustes */
+    .navegacion{
+      display:flex;align-items:center;gap:8px;
+      padding:8px 14px 9px;border-top:1px solid var(--line);
+    }
+    .volver{
+      width:24px;height:24px;border-radius:7px;border:1px solid var(--line);
+      background:var(--panel);color:var(--text);cursor:pointer;flex:none;
+      display:grid;place-items:center;font-size:16px;line-height:1;padding-bottom:2px;
+    }
+    .volver:hover{background:var(--panel2)}
+    .volver[hidden]{display:none}
+    [dir="rtl"] .volver{transform:scaleX(-1)}
+    .rotulo{display:flex;align-items:baseline;gap:7px;min-width:0;flex:1}
+    .rotulo b{font-size:10.5px;letter-spacing:1.6px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rotulo span{font-size:10px;color:#6f6a84;white-space:nowrap}
+    #buscar{
+      width:104px;flex:none;height:24px;border-radius:7px;border:1px solid var(--line);
+      background:var(--panel);color:var(--text);font-size:11px;padding:0 8px;outline:none;
+      font-family:inherit;
+    }
+    #buscar::placeholder{color:#6f6a84}
+    #buscar:focus{border-color:rgba(183,157,255,.5);background:var(--panel2)}
+    #buscar[hidden]{display:none}
+
+    #rejilla{
+      flex:1;overflow-y:auto;padding:4px 12px 14px;display:grid;
+      grid-template-columns:1fr 1fr;gap:8px;align-content:start;grid-auto-rows:min-content;
+    }
+    #rejilla[hidden]{display:none}
+    #rejilla::-webkit-scrollbar{width:8px}
+    #rejilla::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
+    .tarjeta{
+      text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 11px;
+      background:var(--panel);cursor:pointer;position:relative;overflow:hidden;
+      min-height:74px;
+      transition:background .15s,border-color .15s,transform .1s;
+    }
+    .tarjeta:hover{background:var(--panel2);transform:translateY(-1px)}
+    .tarjeta:active{transform:translateY(0)}
+    /* La tarjeta de emisora y su corazon comparten caja: el corazon es un boton
+       aparte (no puede ir dentro del boton de la tarjeta). */
+    .tarjeta-caja{position:relative;display:flex}
+    .tarjeta-caja>.tarjeta{flex:1;min-width:0;width:100%}
+    .tarjeta-caja .tarjeta p{padding-right:22px}
+    .corazon{
+      position:absolute;right:7px;bottom:6px;width:24px;height:24px;border:0;border-radius:8px;
+      background:transparent;color:rgba(255,255,255,.36);cursor:pointer;display:grid;place-items:center;
+      padding:0;transition:color .15s,transform .12s,background .15s;
+    }
+    .corazon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+    .corazon:hover{background:rgba(255,255,255,.08);color:var(--accent3);transform:scale(1.1)}
+    .corazon:active{transform:scale(.96)}
+    .corazon.activo{color:#ff4d6d}
+    .corazon.activo svg{fill:currentColor}
+    .corazon:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+    [dir="rtl"] .tarjeta-caja .tarjeta p{padding-right:0;padding-left:22px}
+    [dir="rtl"] .corazon{right:auto;left:7px}
+    .tarjeta.activa{
+      border-color:rgba(183,157,255,.55);
+      background:linear-gradient(160deg,rgba(124,92,255,.22),rgba(34,211,238,.06));
+    }
+    .tarjeta.activa::after{
+      content:"";position:absolute;right:10px;top:10px;width:6px;height:6px;border-radius:50%;
+      background:var(--accent3);box-shadow:0 0 10px var(--accent3);
+    }
+    /* El genero donde esta sonando algo lleva su propio punto, sin tapar el texto. */
+    .tarjeta.genero.suena{border-color:rgba(125,211,252,.38)}
+    /* El boton de "ver mas" ocupa las dos columnas y no finge ser una emisora. */
+    .tarjeta.mas{grid-column:1/-1;min-height:0;text-align:center;padding:9px;font-size:11px;font-weight:640;color:var(--accent2)}
+    .tarjeta.genero.suena::before{
+      content:"";position:absolute;right:10px;top:10px;width:6px;height:6px;border-radius:50%;
+      background:var(--accent2);box-shadow:0 0 10px var(--accent2);
+    }
+    [dir="rtl"] .tarjeta.activa::after,[dir="rtl"] .tarjeta.genero.suena::before{right:auto;left:10px}
+    .tag{font-size:8.5px;letter-spacing:1.2px;color:var(--accent2);font-weight:700;text-transform:uppercase}
+    .tarjeta.genero .tag{color:var(--accent3)}
+    .tarjeta.genero.favoritos{border-color:rgba(255,77,109,.32)}
+    .tarjeta.genero.favoritos .tag{color:#ff8fa3}
+    .tarjeta h3{font-size:12.5px;font-weight:640;margin-top:4px;line-height:1.15}
+    .tarjeta p{font-size:10.5px;color:var(--muted);line-height:1.35;margin-top:3px;
+      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .vacio{grid-column:1/-1;padding:18px 6px;color:var(--muted);font-size:12px;text-align:center}
+
+    /* Ajustes */
+    #ajustesPanel{flex:1;overflow-y:auto;padding:2px 14px 16px;display:flex;flex-direction:column;gap:8px}
+    #ajustesPanel[hidden]{display:none}
+    #ajustesPanel::-webkit-scrollbar{width:8px}
+    #ajustesPanel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:8px}
+    .ajuste{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:11px 12px;
+    }
+    .ajuste .texto{min-width:0}
+    .ajuste b{display:block;font-size:12.5px;font-weight:640}
+    .ajuste span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.3}
+    select{
+      background:#15131f;color:var(--text);border:1px solid var(--line);border-radius:8px;
+      padding:5px 7px;font-size:11.5px;font-family:inherit;outline:none;max-width:190px;flex:none;
+    }
+    select:focus{border-color:rgba(183,157,255,.5)}
+    input[type=checkbox]{accent-color:#b79dff;width:16px;height:16px;cursor:pointer;flex:none}
+    .acerca{margin-top:6px;border-top:1px solid var(--line);padding-top:10px}
+    .acerca-titulo{font-size:10px;letter-spacing:1.6px;color:var(--muted);font-weight:700;margin-bottom:6px}
+    .acerca-linea{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted);padding:2px 0}
+    .acerca-linea b{color:var(--text);font-weight:600;text-align:right}
+</style>
+</head>
+<body>
+<div id="panel">
+    <header>
+        <div class="marca">
+            <div class="logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#0b0b16" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 18V5l12-2v13"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <circle cx="18" cy="16" r="3"/>
+                </svg>
+            </div>
+            <div>
+                <h1>Radio Chill</h1>
+                <div class="sub" id="subtitulo">—</div>
+            </div>
+        </div>
+        <div class="acciones">
+            <button id="ajustes" class="icono">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>
+                </svg>
+            </button>
+            <button id="cerrar" class="icono">
+                <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <section class="ahora">
+        <div class="eyebrow" id="tAhora"></div>
+        <div class="fila">
+            <div class="ecualizador" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="titulo">
+                <h2 id="nombre">—</h2>
+                <p id="etiqueta">—</p>
+            </div>
+        </div>
+        <div id="estado"><span id="punto"></span><span id="estadoTexto">—</span></div>
+    </section>
+
+    <div class="volumen">
+        <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+        <input type="range" id="vol" min="0" max="100" value="70">
+    </div>
+
+    <div class="navegacion">
+        <button id="volver" class="volver" hidden>‹</button>
+        <div class="rotulo"><b id="rotulo">—</b><span id="cuenta"></span></div>
+        <input id="buscar" type="search" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="rejilla"></div>
+
+    <section id="ajustesPanel" hidden>
+        <div class="ajuste">
+            <div class="texto"><b id="tIdioma"></b></div>
+            <select id="selIdioma"></select>
+        </div>
+        <label class="ajuste">
+            <div class="texto"><b id="tSeguir"></b><span id="tSeguirDetalle"></span></div>
+            <input type="checkbox" id="chkSeguir">
+        </label>
+        <label class="ajuste">
+            <div class="texto"><b id="tReanudar"></b><span id="tReanudarDetalle"></span></div>
+            <input type="checkbox" id="chkReanudar">
+        </label>
+        <div class="acerca">
+            <div class="acerca-titulo" id="tAcerca"></div>
+            <div class="acerca-linea"><span id="lVersion"></span><b id="vVersion">—</b></div>
+            <div class="acerca-linea"><span id="lCatalogo"></span><b id="vCatalogo">—</b></div>
+            <div class="acerca-linea"><span id="lFecha"></span><b id="vFecha">—</b></div>
+        </div>
+    </section>
+</div>
+<script type="module" src="panel.js"></script>
+</body>
+</html>

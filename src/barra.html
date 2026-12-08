@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src https: http:; connect-src https: http:">
+<title>Radio</title>
+<style>
+    :root {
+        --fondo: rgba(13, 17, 23, 0.94); --fondo2: #21262d; --borde: #30363d;
+        --texto: #c9d1d9; --brillo: #f0f6fc; --apagado: #8b949e;
+        --acento: #b79dff; --acento2: #7dd3fc; --verde: #3fb950;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: transparent; overflow: hidden; user-select: none; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--texto); cursor: default; }
+
+    /* La pildora ocupa la ventana menos 3 px por lado: el borde transparente
+       deja sitio para la sombra y no se come la barra de tareas. */
+    #barra {
+        position: fixed; inset: 3px; display: flex; align-items: center; gap: 6px;
+        padding: 0 6px; border-radius: 11px; background: var(--fondo);
+        border: 1px solid var(--borde); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+        cursor: grab;
+    }
+    #barra:active { cursor: grabbing; }
+    button {
+        font-family: inherit; cursor: pointer; border: 0; background: transparent; color: var(--texto);
+    }
+
+    /* Play / pausa: el unico boton grande. */
+    #play {
+        flex: none; width: 30px; height: 30px; border-radius: 9px;
+        background: linear-gradient(135deg, #7c5cff, #22d3ee);
+        display: grid; place-items: center; transition: transform 0.1s, filter 0.15s;
+        box-shadow: 0 2px 10px rgba(94, 120, 255, 0.35);
+    }
+    #play:hover { filter: brightness(1.12); }
+    #play:active { transform: scale(0.94); }
+    #play svg { width: 15px; height: 15px; fill: #0b0b16; }
+
+    /* Nombre de la emisora: una ventanita fija de cuatro letras ENTERAS. Avanza
+       de una en una, despacio. Nada de letras cortadas por el borde. */
+    #nombre {
+        flex: none; width: 30px; overflow: hidden; position: relative;
+        font-size: 12px; font-weight: 600; color: var(--brillo);
+        letter-spacing: 0.1px; white-space: nowrap;
+    }
+    #pista { display: flex; white-space: nowrap; will-change: transform; }
+    /* La cinta del nombre la mueve el compositor con CSS, suave y a la frecuencia
+       de refresco. Antes la hacia andar barra.js de letra en letra con un
+       setInterval: cada vez que el hilo principal andaba liado (arrastre, IPC,
+       audio) el salto se atrasaba y se veia a tirones, como a pocos fotogramas. */
+    #nombre.cinta #pista { animation: cinta 12s linear infinite; }
+    @keyframes cinta { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+    #barra.apagada #nombre { color: var(--apagado); font-weight: 500; }
+
+    /* El ecualizador ocupa su sitio SIEMPRE (se esconde con visibility, no con
+       display): asi la barra no se recoloca al darle a play. */
+    #latido { flex: none; display: flex; align-items: flex-end; gap: 2px; height: 13px; visibility: hidden; }
+    #barra.sonando #latido { visibility: visible; }
+    #latido span {
+        display: block; width: 3px; border-radius: 2px; height: 100%;
+        transform: scaleY(0.3); transform-origin: bottom;
+        background: linear-gradient(180deg, var(--acento2), var(--acento));
+        /* Capa propia en el compositor: la animacion se ticks desde la GPU y no
+           desde el hilo principal. Sin esto, cuando el hilo anda liado (audio,
+           IPC, arrastre) los saltos se atrasan y el grafico parece ir a 1 fps. */
+        will-change: transform; contain: layout style;
+    }
+    /* El latido lo mueve el COMPOSITOR, no el hilo principal: una animacion
+       continua de transform (solo escala, nunca layout) que el compositor de
+       la GPU replica a 60 fps por si sola. Antes la movia un setInterval de
+       JS: cada vez que el hilo andaba liado (arrastre, IPC, catalogo) los
+       saltos se atrasaban y el grafico parecia ir a 1 fps. Con will-change el
+       navegador le da capa propia y repintar tres barritas no cuesta nucleo. */
+    #barra.sonando #latido span { animation: latido1 .95s ease-in-out infinite; }
+    #barra.sonando #latido span:nth-child(2) { animation-name: latido2; animation-duration: .7s; animation-delay: -.25s; }
+    #barra.sonando #latido span:nth-child(3) { animation-name: latido3; animation-duration: 1.15s; animation-delay: -.5s; }
+    @keyframes latido1 { 0%, 100% { transform: scaleY(0.35) } 30% { transform: scaleY(1) } 55% { transform: scaleY(0.5) } 78% { transform: scaleY(0.85) } }
+    @keyframes latido2 { 0%, 100% { transform: scaleY(0.9) } 26% { transform: scaleY(0.3) } 52% { transform: scaleY(1) } 76% { transform: scaleY(0.45) } }
+    @keyframes latido3 { 0%, 100% { transform: scaleY(0.55) } 33% { transform: scaleY(0.95) } 60% { transform: scaleY(0.3) } 82% { transform: scaleY(1) } }
+
+    .mini {
+        flex: none; width: 26px; height: 26px; border-radius: 7px;
+        display: grid; place-items: center; color: var(--texto);
+        transition: background 0.15s, transform 0.1s;
+    }
+    .mini:hover { background: #30363d; }
+    .mini:active { transform: scale(0.92); }
+    .mini svg { width: 14px; height: 14px; fill: currentColor; }
+    #lista svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+    /* Volumen en la propia barra: se sube y se baja sin desplegar nada. */
+    #volumen { flex: none; display: flex; align-items: center; gap: 5px; padding: 0 2px; }
+    #volumen svg { width: 12px; height: 12px; flex: none; stroke: var(--apagado); fill: none; stroke-width: 1.9; stroke-linecap: round; }
+    #vol {
+        -webkit-appearance: none; appearance: none; width: 52px; height: 3px;
+        border-radius: 3px; background: rgba(255, 255, 255, 0.18); outline: none; cursor: pointer;
+    }
+    #vol::-webkit-slider-thumb {
+        -webkit-appearance: none; width: 10px; height: 10px; border-radius: 50%;
+        background: var(--brillo); box-shadow: 0 0 0 2px rgba(183, 157, 255, 0.25); cursor: pointer;
+    }
+    #vol:hover::-webkit-slider-thumb { background: #fff; }
+</style>
+</head>
+<body>
+<div id="barra" class="apagada">
+    <button id="play">
+        <svg id="playIcono" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </button>
+    <div id="latido" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div id="nombre"><span id="pista"><span id="nombreTexto"></span><span id="nombreEco" aria-hidden="true"></span></span></div>
+    <button id="anterior" class="mini">
+        <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-11-7z"/></svg>
+    </button>
+    <button id="siguiente" class="mini">
+        <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+    </button>
+    <div id="volumen">
+        <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+        <input type="range" id="vol" min="0" max="100" step="1" value="70">
+    </div>
+    <button id="lista" class="mini">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
+</div>
+<script type="module" src="barra.js"></script>
+</body>
+</html>

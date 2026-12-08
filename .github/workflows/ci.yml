@@ -1,0 +1,27 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: Lógica y catálogo
+    runs-on: ubuntu-latest
+    steps:
+      - name: Traer el código
+        uses: actions/checkout@v4
+
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # La prueba de la lógica no necesita Electron ni instalar nada: son
+      # módulos puros. Por eso este trabajo tarda segundos y no minutos.
+      - name: Comprobar la lógica, el catálogo y los 12 idiomas
+        run: node tools/verificar.mjs

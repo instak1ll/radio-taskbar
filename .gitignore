@@ -1,0 +1,24 @@
+node_modules/
+release/
+*.log
+
+# Cajones de prueba y capturas temporales
+build/_prueba/
+build/_depura/
+build/_panel/
+build/_parpadeo/
+build/_*.png
+build/pomodoro.json
+__pycache__/
+docs/*.tmp.png
+
+# Certificados: nunca al repo
+*.pfx
+*.p12
+*.cer
+*.key
+
+# Basura del sistema
+Thumbs.db
+desktop.ini
+.DS_Store

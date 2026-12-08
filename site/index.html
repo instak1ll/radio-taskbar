@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Radio Taskbar — Radio gratis en la barra de tareas de Windows</title>
+<meta name="description" content="Radio gratis y música gratis en la barra de tareas de Windows. 833 emisoras de radio online en 19 géneros, 12 idiomas, sin cuenta y sin anuncios. Descarga gratis para Windows 10 y 11." />
+<meta name="keywords" content="radio gratis, música gratis, radio online, escuchar radio por internet, radio para PC, radio para Windows, emisoras online gratis, radio sin anuncios, reproductor de radio, free internet radio, free music, taskbar radio" />
+<meta name="author" content="Artem" />
+<meta name="theme-color" content="#0b0b16" />
+<link rel="canonical" href="https://instak1ll.github.io/radio-taskbar/" />
+<link rel="icon" href="assets/logo-256.png" type="image/png" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Radio Taskbar — Radio gratis en la barra de tareas de Windows" />
+<meta property="og:description" content="833 emisoras de radio online gratis, 19 géneros y 12 idiomas en una píldora de 280 px en la barra de tareas. Sin cuenta, sin anuncios, sin telemetría." />
+<meta property="og:url" content="https://instak1ll.github.io/radio-taskbar/" />
+<meta property="og:image" content="https://instak1ll.github.io/radio-taskbar/assets/banner.png" />
+<meta property="og:locale" content="es_ES" />
+<meta property="og:locale:alternate" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Radio Taskbar — Radio gratis en la barra de tareas" />
+<meta name="twitter:description" content="833 emisoras, 19 géneros, 12 idiomas. Radio gratis en Windows, sin cuenta y sin anuncios." />
+<meta name="twitter:image" content="https://instak1ll.github.io/radio-taskbar/assets/banner.png" />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Radio Taskbar",
+  "alternateName": ["Radio Chill Taskbar", "Radio gratis para Windows"],
+  "applicationCategory": "MultimediaApplication",
+  "applicationSubCategory": "Internet radio player",
+  "operatingSystem": "Windows 10, Windows 11",
+  "softwareVersion": "2.0.0",
+  "url": "https://instak1ll.github.io/radio-taskbar/",
+  "downloadUrl": "https://github.com/instak1ll/radio-taskbar/releases",
+  "codeRepository": "https://github.com/instak1ll/radio-taskbar",
+  "license": "https://opensource.org/licenses/MIT",
+  "inLanguage": ["es", "en", "fr", "de", "it", "pt", "ru", "zh", "ja", "ko", "ar", "hi"],
+  "description": "Reproductor de radio online gratis para la barra de tareas de Windows. 833 emisoras en 19 géneros, 12 idiomas, sin cuenta, sin anuncios y sin telemetría.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+  },
+  "featureList": [
+    "833 emisoras de radio online comprobadas",
+    "19 géneros musicales",
+    "12 idiomas",
+    "Píldora anclada a la barra de tareas de Windows",
+    "Se esconde sola con juegos y vídeos a pantalla completa",
+    "Sin cuenta, sin anuncios y sin telemetría"
+  ],
+  "author": {
+    "@type": "Person",
+    "name": "Artem",
+    "url": "https://github.com/instak1ll"
+  }
+}
+</script>
+
+<style>
+  :root {
+    --fondo: #0b0b16;
+    --fondo2: #12121f;
+    --tarjeta: #14141f;
+    --borde: #262640;
+    --texto: #f0f6fc;
+    --gris: #9aa3b2;
+    --morado: #7c5cff;
+    --cian: #22d3ee;
+    --verde: #3ed598;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 700px at 15% -10%, #241a4d 0%, transparent 60%),
+                radial-gradient(900px 600px at 95% 0%, #0c3b46 0%, transparent 55%),
+                var(--fondo);
+    color: var(--texto);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--cian); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .envoltorio { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header nav {
+    display: flex; align-items: center; gap: 18px;
+    padding: 18px 0; flex-wrap: wrap;
+  }
+  header nav img { width: 34px; height: 34px; border-radius: 9px; }
+  header nav strong { font-size: 18px; margin-right: auto; }
+  header nav a { color: var(--gris); font-size: 14px; }
+  header nav a:hover { color: var(--texto); }
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding: 48px 0 24px; }
+  .hero h1 { font-size: 52px; line-height: 1.08; margin: 0 0 16px; letter-spacing: -1px; }
+  .hero h1 span { background: linear-gradient(90deg, var(--morado), var(--cian)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { font-size: 19px; color: var(--gris); margin: 0 0 12px; }
+  .hero .detalle { font-size: 15px; color: var(--cian); margin-bottom: 26px; }
+  .botones { display: flex; gap: 14px; flex-wrap: wrap; }
+  .boton {
+    display: inline-block; padding: 13px 26px; border-radius: 11px;
+    background: linear-gradient(90deg, var(--morado), var(--cian));
+    color: #0b0b16; font-weight: 700; font-size: 16px;
+  }
+  .boton:hover { text-decoration: none; filter: brightness(1.08); }
+  .boton.secundario { background: transparent; color: var(--texto); border: 1px solid var(--borde); }
+  .hero img { width: 100%; border-radius: 14px; border: 1px solid var(--borde); display: block; }
+  section { padding: 54px 0; }
+  h2 { font-size: 32px; margin: 0 0 10px; letter-spacing: -0.5px; }
+  .sub { color: var(--gris); margin: 0 0 28px; font-size: 17px; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .tarjeta {
+    background: var(--tarjeta); border: 1px solid var(--borde);
+    border-radius: 13px; padding: 20px;
+  }
+  .tarjeta h3 { margin: 0 0 8px; font-size: 17px; }
+  .tarjeta p { margin: 0; color: var(--gris); font-size: 15px; }
+  .capturas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .capturas figure { margin: 0; }
+  .capturas img { width: 100%; border-radius: 12px; border: 1px solid var(--borde); display: block; }
+  .capturas figcaption { color: var(--gris); font-size: 14px; margin-top: 8px; }
+  ul.lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  ul.lista li { padding-left: 26px; position: relative; color: var(--gris); }
+  ul.lista li::before {
+    content: ""; position: absolute; left: 0; top: 8px; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--verde);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--borde); }
+  th { color: var(--gris); font-weight: 600; }
+  code { background: #1b1b2c; padding: 2px 7px; border-radius: 6px; font-size: 14px; }
+  footer { border-top: 1px solid var(--borde); padding: 34px 0 48px; color: var(--gris); font-size: 14px; }
+  footer .pie { display: flex; gap: 20px; flex-wrap: wrap; }
+  .etiquetas { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .etiquetas span { border: 1px solid var(--borde); border-radius: 999px; padding: 5px 12px; font-size: 13px; color: var(--gris); }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 38px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="envoltorio">
+  <nav>
+    <img src="assets/logo-256.png" alt="Logo de Radio Taskbar" />
+    <strong>Radio Taskbar</strong>
+    <a href="#que-es">Qué es</a>
+    <a href="#capturas">Capturas</a>
+    <a href="#hoja-de-ruta">Hoja de ruta</a>
+    <a href="#faq">Preguntas</a>
+    <a href="https://github.com/instak1ll/radio-taskbar">GitHub</a>
+  </nav>
+</header>
+
+<main class="envoltorio">
+
+  <div class="hero" id="que-es">
+    <div>
+      <h1>Radio gratis en tu <span>barra de tareas</span></h1>
+      <p>833 emisoras de radio online en 19 géneros y 12 idiomas, en una píldora de 280 px pegada a la barra de tareas de Windows. Sin cuenta, sin anuncios y sin abrir el navegador.</p>
+      <p class="detalle">833 emisoras · 19 géneros · 12 idiomas · Windows 10 y 11 · MIT</p>
+      <div class="botones">
+        <a class="boton" href="https://github.com/instak1ll/radio-taskbar/releases">Descargar gratis</a>
+        <a class="boton secundario" href="https://github.com/instak1ll/radio-taskbar">Ver el código</a>
+      </div>
+    </div>
+    <img src="assets/banner.png" alt="Radio Taskbar con la lista de géneros abierta en Windows" />
+  </div>
+
+  <section>
+    <h2>Música gratis mientras trabajas</h2>
+    <p class="sub">Si buscabas radio gratis para PC, música gratis para trabajar o radio online sin registrarte, esto es exactamente eso.</p>
+    <div class="rejilla">
+      <div class="tarjeta">
+        <h3>833 emisoras comprobadas</h3>
+        <p>Cada URL se pide antes de entrar al catálogo. Tiene que ser HTTPS, contestar 200 y mandar audio en 8 segundos. Lo que no suena, no entra.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>19 géneros</h3>
+        <p>Chillout, ambient, lounge, jazz, clásica, electrónica, house, rock, pop, hip hop, soul, latina, reggae, folk, blues, country, oldies, bandas sonoras e indie.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>Una píldora, nada más</h3>
+        <p>Play, pausa, emisora anterior, siguiente, volumen y lista. Todo desde la barra de tareas, sin abrir ventanas.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>12 idiomas</h3>
+        <p>Español, English, Français, Deutsch, Italiano, Português, Русский, 中文, 日本語, 한국어, العربية y हिन्दी. Sigue el idioma de Windows.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>Se aparta cuando juegas</h3>
+        <p>Si un juego o un vídeo ocupa la pantalla completa, la píldora se esconde y vuelve cuando sales.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>Sin cuenta y sin anuncios</h3>
+        <p>No hay registro, ni analítica, ni telemetría. Los ajustes viven en tu equipo. La música la pone cada emisora.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="capturas">
+    <h2>Así se ve</h2>
+    <p class="sub">Capturas reales de la app, sin montajes.</p>
+    <div class="capturas">
+      <figure>
+        <img src="assets/genres.png" alt="Panel de Radio Taskbar con los géneros y las emisoras favoritas" />
+        <figcaption>Primero los géneros, después las emisoras.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/stations.png" alt="Lista de emisoras de un género con la que está sonando marcada" />
+        <figcaption>Dentro de un género, con la que suena marcada.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/settings.png" alt="Ajustes de Radio Taskbar con el idioma, seguir a la emisora y reanudar" />
+        <figcaption>Ajustes, idioma y reanudar al abrir.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/arabic.png" alt="Panel de Radio Taskbar en árabe, escrito de derecha a izquierda" />
+        <figcaption>Árabe de derecha a izquierda.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Lo que la hace distinta</h2>
+    <ul class="lista">
+      <li>Volumen con la rueda del ratón encima de la píldora, 5 puntos por muesca.</li>
+      <li>Buscador que no se atasca con las tildes: <code>electronica</code> encuentra <code>Electrónica</code>.</li>
+      <li>Favoritos con un corazón, para tener tus emisoras a mano.</li>
+      <li>La emisora se guarda por su URL, no por su número: el catálogo puede cambiar sin cambiarte lo que suena.</li>
+      <li>Atajos: espacio para play y pausa, flechas para cambiar de emisora, <code>Esc</code> para salir.</li>
+    </ul>
+  </section>
+
+  <section id="hoja-de-ruta">
+    <h2>Hoja de ruta</h2>
+    <p class="sub">Windows está hecho. Lo demás va en este orden y el final es Rust.</p>
+    <table>
+      <thead><tr><th>Fase</th><th>Estado</th><th>Qué lleva</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Windows</strong></td><td>Hecho, v2.0.0</td><td>Electron, 833 emisoras, 12 idiomas, píldora en la barra de tareas.</td></tr>
+        <tr><td><strong>App Android</strong></td><td>Pendiente</td><td>Servicio en primer plano y controles en la notificación. Sin barra de tareas, porque Android no la tiene.</td></tr>
+        <tr><td><strong>App iOS</strong></td><td>Pendiente</td><td>Audio en segundo plano y controles en el centro de control.</td></tr>
+        <tr><td><strong>App Linux</strong></td><td>Pendiente</td><td>Ventana flotante siempre encima y bandeja AppIndicator. Sin anclaje universal, porque Linux no tiene una barra estándar.</td></tr>
+        <tr><td><strong>Migración a Rust</strong></td><td>Después</td><td>Núcleo compartido en Rust con Tauri 2 para Windows, Linux, Android e iOS.</td></tr>
+        <tr><td><strong>Migración total a Rust</strong></td><td>El final</td><td>Interfaz dibujada nativa, sin web. La última fase, cuando todo lo demás esté cerrado.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="faq">
+    <h2>Preguntas frecuentes</h2>
+    <div class="rejilla">
+      <div class="tarjeta">
+        <h3>¿Es gratis de verdad?</h3>
+        <p>Sí. No hay versión de pago, ni compras dentro de la app, ni anuncios. La música la emiten las radios públicas y privadas que están en el catálogo.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>¿Necesito cuenta?</h3>
+        <p>No. Abres, eliges emisora y suena. No hay registro ni correo.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>¿Funciona sin internet?</h3>
+        <p>No, es radio por internet. Sin conexión no hay emisora. Lo que sí se guarda en tu equipo son tus ajustes y la última emisora.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>¿Por qué Windows avisa al instalar?</h3>
+        <p>Porque el instalador va firmado con un certificado de desarrollo. Elige «Más información» y «Ejecutar de todas formas». La versión de la Microsoft Store no avisa.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>¿De dónde salen las emisoras?</h3>
+        <p>De SomaFM, de una lista corta de radios conocidas (FIP, Radio Paradise, KEXP, NTS, Radio Swiss…), y del directorio público radio-browser.info. Todas se comprueban antes de entrar.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>¿Puedo añadir mi emisora?</h3>
+        <p>Sí: abre una issue con la URL del stream y el género. Si responde, entra en el siguiente catálogo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Descargar Radio Taskbar</h2>
+    <p class="sub">Windows 10 u 11, 64 bits. Instalador y código en GitHub.</p>
+    <div class="botones">
+      <a class="boton" href="https://github.com/instak1ll/radio-taskbar/releases">Instalador para Windows</a>
+      <a class="boton secundario" href="https://github.com/instak1ll/radio-taskbar">Código fuente</a>
+      <a class="boton secundario" href="privacy.html">Privacidad</a>
+    </div>
+    <div class="etiquetas">
+      <span>#radio</span><span>#musica</span><span>#musica-gratis</span><span>#radio-gratis</span>
+      <span>#radio-online</span><span>#internet-radio</span><span>#free-radio</span>
+      <span>#free-music</span><span>#taskbar</span><span>#windows</span><span>#electron</span><span>#open-source</span>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="envoltorio pie">
+    <span>Radio Taskbar 2.0.0 · MIT · 2026 Artem</span>
+    <a href="https://github.com/instak1ll/radio-taskbar">GitHub</a>
+    <a href="https://github.com/instak1ll/radio-taskbar/releases">Releases</a>
+    <a href="https://github.com/instak1ll/radio-taskbar/issues">Issues</a>
+    <a href="privacy.html">Privacidad</a>
+    <a href="https://github.com/instak1ll/radio-taskbar/blob/main/docs/STORE.md">Microsoft Store</a>
+  </div>
+</footer>
+
+</body>
+</html>

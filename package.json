@@ -1,0 +1,57 @@
+{
+  "name": "radio-taskbar",
+  "productName": "Radio Taskbar",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Radio gratis y música gratis en la barra de tareas de Windows: 833 emisoras, 19 géneros, 12 idiomas, sin anuncios. Free internet radio player for the Windows taskbar",
+  "author": "Artem",
+  "license": "MIT",
+  "homepage": "https://instak1ll.github.io/radio-taskbar/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/instak1ll/radio-taskbar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/instak1ll/radio-taskbar/issues"
+  },
+  "keywords": [
+    "radio",
+    "radio-gratis",
+    "musica-gratis",
+    "radio-online",
+    "internet-radio",
+    "radio-player",
+    "free-radio",
+    "free-music",
+    "music-player",
+    "streaming-audio",
+    "taskbar",
+    "taskbar-widget",
+    "windows",
+    "electron",
+    "desktop-app",
+    "chillout",
+    "ambient",
+    "jazz",
+    "i18n"
+  ],
+  "type": "module",
+  "main": "src/main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "verificar": "node tools/verificar.mjs",
+    "vivo": "node tools/vivo.mjs",
+    "catalogo": "node tools/catalogo.mjs",
+    "empaquetar": "electron-builder --win nsis --x64",
+    "paquete-tienda": "electron-builder --win appx --x64"
+  },
+  "devDependencies": {
+    "electron": "45.2.2",
+    "electron-builder": "^26.18.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron"
+    ]
+  }
+}

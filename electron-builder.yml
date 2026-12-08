@@ -1,0 +1,66 @@
+appId: com.artem.radio.taskbar
+productName: Radio Taskbar
+copyright: Copyright © 2026 Artem
+
+directories:
+  output: release
+  buildResources: build
+
+# Sin asar: la app lee src/ y build/vigilante.exe con rutas normales.
+# Empaquetarla en asar obligaría a desempaquetar medio proyecto.
+asar: false
+compression: maximum
+
+files:
+  - src/**/*
+  - build/vigilante.exe
+  - build/icono.png
+  - build/icono.ico
+  - package.json
+
+extraMetadata:
+  main: src/main.mjs
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: Radio-Taskbar-${version}-setup.${ext}
+  icon: build/icono.ico
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Radio Taskbar
+  uninstallDisplayName: Radio Taskbar
+  deleteAppDataOnUninstall: false
+  runAfterFinish: false
+
+# Microsoft Store. Antes de enviar el paquete hay que sustituir estos valores
+# por los que da Partner Center (App management > App identity).
+# Los de abajo son de desarrollo y valen para probar el paquete en local.
+appx:
+  applicationId: RadioTaskbar
+  identityName: RadioTaskbar
+  publisher: 'CN=Radio Taskbar, O=Artem, C=ES'
+  publisherDisplayName: Artem
+  displayName: Radio Taskbar
+  languages:
+    - es-ES
+    - en-US
+    - fr-FR
+    - de-DE
+    - it-IT
+    - pt-PT
+    - ru-RU
+    - zh-CN
+    - ja-JP
+    - ko-KR
+    - ar-SA
+    - hi-IN
+  showNameOnTiles: true
+  # La Store pide capturas de 1366x768 o mayores, sin transparencia.
+  # Están en store/assets/screenshots y se suben a mano en Partner Center.
