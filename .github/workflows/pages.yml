@@ -29,11 +29,10 @@ jobs:
       - name: Traer el código
         uses: actions/checkout@v4
 
-      - name: Meter las imágenes del repo en la web
+      - name: Meter las imagenes del repo en la web
         run: |
           mkdir -p site/assets
           cp assets/*.png site/assets/
-          cp PRIVACY.md site/assets/ 2>/dev/null || true
 
       - name: Preparar Pages
         uses: actions/configure-pages@v5
