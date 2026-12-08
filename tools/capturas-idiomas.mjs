@@ -154,6 +154,29 @@ try {
     console.log('captura', archivo, 'idioma', cambiado)
   }
 
+  // El ingles es el idioma de las fotos publicas: se capturan las tres vistas
+  // (generos, emisoras de un genero y ajustes) con la interfaz en ingles.
+  await panel.evaluar("document.getElementById('ajustes').click()")
+  await esperar(400)
+  await panel.evaluar("(() => { const s = document.getElementById('selIdioma'); s.value = 'en'; s.dispatchEvent(new Event('change')) })()")
+  await esperar(900)
+  await panel.evaluar("(() => { const v = document.getElementById('volver'); if (v) { v.click(); return true } return false })()")
+  await esperar(700)
+  await panel.capturar(path.join(salida, 'radio-6-ingles.png'))
+  console.log('captura radio-6-ingles.png (generos)')
+
+  await panel.evaluar("document.querySelector('.tarjeta.genero[data-genero=\"chillout\"]').click()")
+  await esperar(800)
+  await panel.capturar(path.join(salida, 'radio-10-ingles-genero.png'))
+  console.log('captura radio-10-ingles-genero.png (emisoras)')
+
+  await panel.evaluar("document.getElementById('ajustes').click()")
+  await esperar(600)
+  await panel.capturar(path.join(salida, 'radio-11-ingles-ajustes.png'))
+  console.log('captura radio-11-ingles-ajustes.png (ajustes)')
+  await panel.evaluar("(() => { const v = document.getElementById('volver'); if (v) { v.click(); return true } return false })()")
+  await esperar(500)
+
   // Se deja el estado como estaba: espanol.
   await panel.evaluar("document.getElementById('ajustes').click()")
   await esperar(300)

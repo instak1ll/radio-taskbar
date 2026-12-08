@@ -219,10 +219,20 @@ del campo de la Store son siete y están puestas por orden de importancia: `radi
 
 ### 6.4 Capturas
 
-Sube las seis de `store/assets/screenshots` en el orden que dice
-`store/listing.md`. Son PNG de 1366x768, sin transparencia y por debajo de 50 MB,
-que es lo que pide Microsoft para escritorio. Si un día se rehacen, el mínimo es
-1366x768 y el máximo recomendado 3840x2160.
+Sube las seis de `store/assets/screenshots` en este orden. Son PNG de 1366x768,
+sin transparencia y por debajo de 50 MB, que es lo que pide Microsoft para
+escritorio. La app se ve en inglés porque la ficha va en inglés.
+
+1. `01-panel.png` — el panel con los géneros y la emisora sonando.
+2. `02-emisoras.png` — las emisoras de un género, con la que suena marcada.
+3. `03-ajustes.png` — ajustes: idioma, seguir a la emisora y reanudar.
+4. `04-idiomas.png` — el panel en chino, con el selector de 12 idiomas.
+5. `05-arabe.png` — el panel en árabe, de derecha a izquierda.
+6. `06-barra.png` — la píldora sola, sobre una barra de tareas.
+
+Si un día se rehacen, el mínimo es 1366x768 y el máximo recomendado 3840x2160.
+El script `tools/imagenes-tienda.py` las vuelve a generar desde capturas reales
+de la app, así que no hay que montar nada a mano.
 
 ### 6.5 Logos e imágenes
 

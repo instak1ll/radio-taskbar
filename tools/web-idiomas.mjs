@@ -671,7 +671,7 @@ const CSS = `
   .boton{display:inline-block;padding:13px 26px;border-radius:11px;background:linear-gradient(90deg,var(--morado),var(--cian));color:#0b0b16;font-weight:700;font-size:16px}
   .boton:hover{text-decoration:none;filter:brightness(1.08)}
   .boton.secundario{background:transparent;color:var(--texto);border:1px solid var(--borde)}
-  .hero img{width:100%;border-radius:14px;border:1px solid var(--borde);display:block}
+  .hero img{width:100%;height:auto;border-radius:14px;border:1px solid var(--borde);display:block}
   section{padding:54px 0}
   h2{font-size:32px;margin:0 0 10px;letter-spacing:-.5px}
   .sub{color:var(--gris);margin:0 0 28px;font-size:17px}

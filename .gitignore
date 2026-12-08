@@ -25,3 +25,6 @@ desktop.ini
 
 # Capturas de comprobacion de la web
 build/web-*.png
+
+# Material de publicacion (no va en el repo)
+publicacion/

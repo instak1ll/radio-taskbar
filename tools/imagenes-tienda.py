@@ -148,15 +148,18 @@ def main():
         f2 = fuente('segoeui.ttf', max(11, int(alto * 0.11)))
         x = int(ancho * 0.07) + lado + int(ancho * 0.05)
         d.text((x, int(alto * 0.30)), 'Radio Taskbar', font=f1, fill=BLANCO)
-        d.text((x, int(alto * 0.30) + f1.size + 6), '833 emisoras · gratis', font=f2, fill=CIAN)
+        d.text((x, int(alto * 0.30) + f1.size + 6), '833 stations · free', font=f2, fill=CIAN)
         base.convert('RGB').save(os.path.join(TIENDA, nombre), 'PNG', optimize=True)
         print('mosaico:', nombre)
 
-    # ---------- Imagenes del README ----------
+    # ---------- Imagenes del README y de la web ----------
+    # La interfaz de las fotos publicas va en ingles: es el idioma del repo, de
+    # la ficha y el que entiende cualquiera. Las de chino, arabe y japones se
+    # quedan para demostrar los 12 idiomas.
     for origen, destino in (
-        ('radio-3-panel.png', 'genres.png'),
-        ('radio-4-genero.png', 'stations.png'),
-        ('radio-5-ajustes.png', 'settings.png'),
+        ('radio-6-ingles.png', 'genres.png'),
+        ('radio-10-ingles-genero.png', 'stations.png'),
+        ('radio-11-ingles-ajustes.png', 'settings.png'),
         ('radio-6-ingles.png', 'english.png'),
         ('radio-7-chino.png', 'chinese.png'),
         ('radio-8-arabe.png', 'arabic.png'),
@@ -164,7 +167,7 @@ def main():
     ):
         Image.open(os.path.join(DOCS, origen)).save(os.path.join(ASSETS, destino))
 
-    panel = Image.open(os.path.join(DOCS, 'radio-3-panel.png')).convert('RGBA')
+    panel = Image.open(os.path.join(DOCS, 'radio-6-ingles.png')).convert('RGBA')
     barra = Image.open(os.path.join(DOCS, 'radio-0-barra.png')).convert('RGBA')
 
     # Barra sobre una franja de barra de tareas, ampliada para que se vea.
@@ -222,35 +225,34 @@ def main():
         poster.convert('RGB').save(os.path.join(ASSETS, destino), 'PNG', optimize=True)
         print('hero:', destino)
 
-    hacer_hero('radio-3-panel.png', 'hero.png')
+    hacer_hero('radio-6-ingles.png', 'hero.png')
     for codigo, archivo in (('en', 'radio-6-ingles.png'), ('zh', 'radio-7-chino.png'),
                             ('ar', 'radio-8-arabe.png'), ('ja', 'radio-9-japones.png')):
         hacer_hero(archivo, f'hero-{codigo}.png')
 
-    Image.open(os.path.join(DOCS, 'radio-3-panel.png')).save(os.path.join(ASSETS, 'app.png'))
+    Image.open(os.path.join(DOCS, 'radio-6-ingles.png')).save(os.path.join(ASSETS, 'app.png'))
 
-    # ---------- Capturas de la Store (1366x768) ----------
+    # ---------- Capturas de la Store (1366x768), en ingles ----------
     captura_store(os.path.join(CAPTURAS, '01-panel.png'),
-                  'Radio gratis en tu\nbarra de tareas',
-                  '833 emisoras reales · 19 géneros · 12 idiomas',
-                  'radio-3-panel.png', 'radio-0-barra.png')
-    captura_store(os.path.join(CAPTURAS, '02-ingles.png'),
-                  'Free radio, right in\nyour taskbar',
-                  '833 stations · 19 genres · no account, no ads',
-                  'radio-6-ingles.png', 'radio-2-sonando.png')
-    captura_store(os.path.join(CAPTURAS, '03-emisoras.png'),
-                  'Emisoras comprobadas\nuna a una',
-                  'Si no suena, no entra al catálogo',
-                  'radio-4-genero.png', 'radio-2-sonando.png')
+                  'Free radio in your\ntaskbar',
+                  '833 verified stations · 19 genres · 12 languages',
+                  'radio-6-ingles.png', 'radio-0-barra.png')
+    captura_store(os.path.join(CAPTURAS, '02-emisoras.png'),
+                  'Every station\nchecked one by one',
+                  'If it does not play, it does not get in',
+                  'radio-10-ingles-genero.png', 'radio-2-sonando.png')
+    captura_store(os.path.join(CAPTURAS, '03-ajustes.png'),
+                  'Yours, and quiet',
+                  'Language, follow the station, resume on start',
+                  'radio-11-ingles-ajustes.png', 'radio-0-barra.png')
     captura_store(os.path.join(CAPTURAS, '04-idiomas.png'),
-                  '12 idiomas,\ntambién el tuyo',
-                  'Español, English, Français, Deutsch, Русский, Italiano…',
+                  '12 languages,\nyours too',
+                  'English, Español, 中文, 日本語, العربية, हिन्दी…',
                   'radio-7-chino.png', 'radio-0-barra.png')
-
-    captura_store(os.path.join(CAPTURAS, '05-ajustes.png'),
-                  'A tu manera\ny sin ruido',
-                  'Idioma, seguir a la emisora, reanudar al abrir',
-                  'radio-5-ajustes.png', 'radio-0-barra.png')
+    captura_store(os.path.join(CAPTURAS, '05-arabe.png'),
+                  'Arabic, right\nto left',
+                  'The panel mirrors itself',
+                  'radio-8-arabe.png', 'radio-0-barra.png')
 
     # 06: la pildora sola, grande, sobre una franja de barra de tareas.
     W, H = 1366, 768
@@ -258,8 +260,8 @@ def main():
     brillo(img, (300, 640), 480, MORADO, 90)
     brillo(img, (1150, 110), 360, CIAN, 55)
     d = ImageDraw.Draw(img)
-    pegar_texto(d, (86, 150), 'Una píldora en la barra\ny nada más', fuente('segoeuib.ttf', 46), BLANCO, 6)
-    pegar_texto(d, (86, 300), 'Play, pausa, emisora, volumen.\nTodo a un clic, sin abrir ventanas.', fuente('segoeui.ttf', 22), GRIS, 10)
+    pegar_texto(d, (86, 150), 'One pill in the bar\nand nothing else', fuente('segoeuib.ttf', 46), BLANCO, 6)
+    pegar_texto(d, (86, 300), 'Play, pause, station, volume.\nAll in one click, no windows.', fuente('segoeui.ttf', 22), GRIS, 10)
     icono = dibujar_icono(44)
     img.alpha_composite(icono, (86, 84))
     d.text((142, 94), 'Radio Taskbar', font=fuente('segoeuib.ttf', 22), fill=BLANCO)
@@ -268,6 +270,25 @@ def main():
     img.alpha_composite(grande, (int((W - grande.width) / 2), H - 116 + (116 - grande.height) // 2))
     img.convert('RGB').save(os.path.join(CAPTURAS, '06-barra.png'), 'PNG', optimize=True)
     print('captura: 06-barra.png')
+
+    # ---------- Imagen social (GitHub y Reddit) 1280x640 ----------
+    social = fondo((1280, 640), (10, 11, 20), (28, 19, 56))
+    brillo(social, (260, 560), 460, MORADO, 95)
+    brillo(social, (1100, 90), 350, CIAN, 55)
+    ds = ImageDraw.Draw(social)
+    icono = dibujar_icono(96)
+    social.alpha_composite(icono, (72, 66))
+    ds.text((186, 92), 'Radio Taskbar', font=fuente('segoeuib.ttf', 40), fill=BLANCO)
+    ds.text((72, 214), 'Free radio in your', font=fuente('segoeuib.ttf', 54), fill=BLANCO)
+    ds.text((72, 276), 'Windows taskbar', font=fuente('segoeuib.ttf', 54), fill=CIAN)
+    ds.text((72, 356), '833 verified stations · 19 genres · 12 languages', font=fuente('segoeui.ttf', 22), fill=GRIS)
+    ds.text((72, 396), 'No account. No ads. No telemetry.', font=fuente('segoeuib.ttf', 22), fill=BLANCO)
+    ds.text((72, 436), 'Open source · MIT · Windows 10 and 11', font=fuente('segoeui.ttf', 20), fill=(140, 148, 168))
+    p = panel.resize((int(panel.width * 0.62), int(panel.height * 0.62)), Image.LANCZOS)
+    px = 1280 - p.width - 88
+    social.alpha_composite(p, (px, (640 - p.height) // 2))
+    social.convert('RGB').save(os.path.join(ASSETS, 'social-preview.png'), 'PNG', optimize=True)
+    print('imagen social lista: assets/social-preview.png (1280x640)')
 
 
 if __name__ == '__main__':
