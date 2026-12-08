@@ -743,7 +743,10 @@ function pagina(codigo) {
     .map((i) => `<meta property="og:locale:alternate" content="${LOCALES[i.c]}" />`)
     .join('\n')
   const cab = CABECERAS[codigo]
-  const capturas = ['genres.png', 'stations.png', 'settings.png', 'arabic.png']
+  // La captura de la rejilla en el idioma de la pagina cuando existe.
+  const CAPTURA_IDIOMA = { en: 'english.png', zh: 'chinese.png', ar: 'arabic.png', ja: 'japanese.png' }
+  const capturas = [CAPTURA_IDIOMA[codigo] || 'genres.png', 'stations.png', 'settings.png', 'arabic.png']
+  const hero = ['en', 'zh', 'ar', 'ja'].includes(codigo) ? `hero-${codigo}.png` : 'hero.png'
   const alt = ['Radio Taskbar — ' + t.s[0], 'Radio Taskbar — ' + t.s[1], 'Radio Taskbar — ' + t.s[2], 'Radio Taskbar — ' + t.s[3]]
 
   return `<!DOCTYPE html>
@@ -808,7 +811,7 @@ ${JSON.stringify(jsonLd(codigo, t), null, 2)}
         <a class="boton secundario" href="https://github.com/instak1ll/radio-taskbar">${t.codigo}</a>
       </div>
     </div>
-    <img src="${prefijo}assets/banner.png" alt="${t.titulo}" width="1280" height="640" />
+    <img src="${prefijo}assets/${hero}" alt="${t.titulo}" width="760" height="900" />
   </div>
 
   <section>

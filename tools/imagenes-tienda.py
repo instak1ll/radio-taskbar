@@ -160,6 +160,7 @@ def main():
         ('radio-6-ingles.png', 'english.png'),
         ('radio-7-chino.png', 'chinese.png'),
         ('radio-8-arabe.png', 'arabic.png'),
+        ('radio-9-japones.png', 'japanese.png'),
     ):
         Image.open(os.path.join(DOCS, origen)).save(os.path.join(ASSETS, destino))
 
@@ -175,28 +176,56 @@ def main():
     franja.alpha_composite(grande, (int((1120 - grande.width) / 2), 168 + (72 - grande.height) // 2))
     franja.convert('RGB').save(os.path.join(ASSETS, 'bar.png'), 'PNG', optimize=True)
 
-    # Cabecera 1280x640.
+    # Cabecera 1280x640 para la web, sin texto de ningun idioma: la usa la
+    # portada inglesa y las once traducidas, asi que solo lleva la marca y la
+    # app. El texto que posiciona va en el HTML, no en el pixel.
     hero = fondo((1280, 640), (10, 11, 20), (26, 18, 54))
-    brillo(hero, (240, 560), 430, MORADO, 95)
-    brillo(hero, (1080, 100), 340, CIAN, 55)
+    brillo(hero, (300, 560), 470, MORADO, 95)
+    brillo(hero, (1120, 90), 360, CIAN, 55)
     d = ImageDraw.Draw(hero)
-    icono = dibujar_icono(96)
-    hero.alpha_composite(icono, (80, 74))
-    d.text((196, 96), 'Radio Taskbar', font=fuente('segoeuib.ttf', 40), fill=BLANCO)
-    d.text((80, 218), 'Radio gratis en la', font=fuente('segoeuib.ttf', 52), fill=BLANCO)
-    d.text((80, 278), 'barra de tareas', font=fuente('segoeuib.ttf', 52), fill=BLANCO)
-    d.text((80, 352), '833 emisoras · 19 géneros · 12 idiomas', font=fuente('segoeui.ttf', 22), fill=CIAN)
-    d.text((80, 392), 'Sin cuenta, sin anuncios, sin telemetría.', font=fuente('segoeui.ttf', 22), fill=GRIS)
-    d.text((80, 432), 'Windows 10 y 11 · MIT', font=fuente('segoeui.ttf', 22), fill=GRIS)
+    icono = dibujar_icono(84)
+    hero.alpha_composite(icono, (64, 52))
+    d.text((166, 70), 'Radio Taskbar', font=fuente('segoeuib.ttf', 34), fill=BLANCO)
+    # Onda de radio decorativa detras del panel.
+    for i, grosor in enumerate((10, 8, 6)):
+        caja = [520 + i * 60, 150 - i * 40, 1180 + i * 60, 560 + i * 40]
+        d.arc(caja, start=200, end=340, fill=(40, 32, 84), width=grosor)
 
-    escala = 0.72
+    escala = 0.78
     p = panel.resize((int(panel.width * escala), int(panel.height * escala)), Image.LANCZOS)
-    px, py = 790, 40
+    px = 1280 - p.width - 96
+    py = (640 - p.height) // 2 - 20
     hero.alpha_composite(p, (px, py))
     b = barra.resize((int(barra.width * escala), int(barra.height * escala)), Image.LANCZOS)
-    hero.alpha_composite(b, (px, py + p.height + 8))
+    hero.alpha_composite(b, (px, py + p.height + 10))
     hero.convert('RGB').save(os.path.join(ASSETS, 'banner.png'), 'PNG', optimize=True)
     print('cabecera lista')
+
+    # Hero vertical para la web (columna derecha): marca arriba, panel y pildora.
+    # Sin una palabra de ningun idioma fuera de la propia app, para que valga en
+    # las doce portadas. Se hace uno por cada captura de panel que existe.
+    def hacer_hero(archivo_panel, destino, escala=1.08):
+        alto, ancho = 900, 760
+        poster = fondo((ancho, alto), (10, 11, 22), (30, 20, 60))
+        brillo(poster, (120, 760), 420, MORADO, 90)
+        brillo(poster, (700, 90), 320, CIAN, 55)
+        dp = ImageDraw.Draw(poster)
+        icono = dibujar_icono(64)
+        poster.alpha_composite(icono, (40, 34))
+        dp.text((118, 48), 'Radio Taskbar', font=fuente('segoeuib.ttf', 28), fill=BLANCO)
+        p = Image.open(os.path.join(DOCS, archivo_panel)).convert('RGBA')
+        p = p.resize((int(p.width * escala), int(p.height * escala)), Image.LANCZOS)
+        px = (ancho - p.width) // 2
+        poster.alpha_composite(p, (px, 118))
+        b = barra.resize((int(barra.width * escala), int(barra.height * escala)), Image.LANCZOS)
+        poster.alpha_composite(b, (px, 118 + p.height + 10))
+        poster.convert('RGB').save(os.path.join(ASSETS, destino), 'PNG', optimize=True)
+        print('hero:', destino)
+
+    hacer_hero('radio-3-panel.png', 'hero.png')
+    for codigo, archivo in (('en', 'radio-6-ingles.png'), ('zh', 'radio-7-chino.png'),
+                            ('ar', 'radio-8-arabe.png'), ('ja', 'radio-9-japones.png')):
+        hacer_hero(archivo, f'hero-{codigo}.png')
 
     Image.open(os.path.join(DOCS, 'radio-3-panel.png')).save(os.path.join(ASSETS, 'app.png'))
 
