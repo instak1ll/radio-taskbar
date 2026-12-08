@@ -22,3 +22,6 @@ docs/*.tmp.png
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Capturas de comprobacion de la web
+build/web-*.png
