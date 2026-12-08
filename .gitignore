@@ -28,3 +28,5 @@ build/web-*.png
 
 # Material de publicacion (no va en el repo)
 publicacion/
+
+build/_*.html
