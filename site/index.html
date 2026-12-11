@@ -232,6 +232,15 @@
     </div>
   </section>
 
+  <section id="linux">
+    <h2>Linux (GNOME)</h2>
+    <p class="sub">The top-bar widget is a GNOME Shell extension; the engine stays in Electron in <code>--fondo</code> mode.</p>
+    <p>Install it with the script, then open it from the dock icon or with the <code>radio-taskbar</code> command. Nothing starts at login.</p>
+    <pre><code>./instalar.sh
+radio-taskbar</code></pre>
+    <p><a class="boton" href="https://github.com/instak1ll/radio-taskbar/releases/tag/v2.1.0">Download for Linux</a></p>
+  </section>
+
   <section id="ruta">
     <h2>Roadmap</h2>
     <p class="sub">Windows is done. The rest goes in this order and the end is Rust.</p>
@@ -239,9 +248,12 @@
       <thead><tr><th>Phase</th><th>Status</th><th>What it brings</th></tr></thead>
       <tbody>
         <tr><td><strong>Windows</strong></td><td>Done, v2.0.0</td><td>Electron, 833 stations, 12 languages, taskbar pill.</td></tr>
+        <tr><td><strong>Microsoft Store</strong></td><td>Planned</td><td>Packaging the Windows app for the Microsoft Store.</td></tr>
         <tr><td><strong>Android app</strong></td><td>Planned</td><td>Foreground service and notification controls. No taskbar pill, because Android has no taskbar.</td></tr>
         <tr><td><strong>iOS app</strong></td><td>Planned</td><td>Background audio and controls in Control Center.</td></tr>
-        <tr><td><strong>Linux app</strong></td><td>Planned</td><td>Always-on-top floating window and AppIndicator tray. No standard taskbar, so no universal anchoring.</td></tr>
+        <tr><td><strong>Linux app</strong></td><td>Done, v2.1.0</td><td>GNOME Shell extension in the top bar, Electron engine in <code>--fondo</code> mode, installer, dock icon and the <code>radio-taskbar</code> command.</td></tr>
+        <tr><td><strong>KDE Plasma panel</strong></td><td>Planned</td><td>Same engine, with a Plasma applet in the KDE panel.</td></tr>
+        <tr><td><strong>Pacman / AUR, Flatpak and other Linux stores</strong></td><td>Planned</td><td>Packages for Arch, Flatpak/Flathub and the rest of the Linux catalogues.</td></tr>
         <tr><td><strong>Rust migration</strong></td><td>Later</td><td>Shared core in Rust with Tauri 2 for Windows, Linux, Android and iOS.</td></tr>
         <tr><td><strong>Full Rust rewrite</strong></td><td>The end</td><td>The interface stops being web and is drawn natively. The last phase.</td></tr>
       </tbody>

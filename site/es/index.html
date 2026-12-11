@@ -232,6 +232,15 @@
     </div>
   </section>
 
+  <section id="linux">
+    <h2>Linux (GNOME)</h2>
+    <p class="sub">El widget de la barra superior es una extensión de GNOME Shell; el motor sigue en Electron en modo <code>--fondo</code>.</p>
+    <p>Se instala con el script y se abre desde el icono del dock o con el comando <code>radio-taskbar</code>. No arranca nada al iniciar sesión.</p>
+    <pre><code>./instalar.sh
+radio-taskbar</code></pre>
+    <p><a class="boton" href="https://github.com/instak1ll/radio-taskbar/releases/tag/v2.1.0">Descargar para Linux</a></p>
+  </section>
+
   <section id="ruta">
     <h2>Hoja de ruta</h2>
     <p class="sub">Windows está hecho. Lo demás va en este orden y el final es Rust.</p>
@@ -239,9 +248,12 @@
       <thead><tr><th>Fase</th><th>Estado</th><th>Qué lleva</th></tr></thead>
       <tbody>
         <tr><td><strong>Windows</strong></td><td>Hecho, v2.0.0</td><td>Electron, 833 emisoras, 12 idiomas, píldora en la barra de tareas.</td></tr>
+        <tr><td><strong>Microsoft Store</strong></td><td>Pendiente</td><td>Empaquetar la app de Windows para la Microsoft Store.</td></tr>
         <tr><td><strong>App Android</strong></td><td>Pendiente</td><td>Servicio en primer plano y controles en la notificación. Sin píldora en la barra, porque Android no la tiene.</td></tr>
         <tr><td><strong>App iOS</strong></td><td>Pendiente</td><td>Audio en segundo plano y controles en el centro de control.</td></tr>
-        <tr><td><strong>App Linux</strong></td><td>Pendiente</td><td>Ventana flotante siempre encima y bandeja AppIndicator. Sin barra estándar, así que sin anclaje universal.</td></tr>
+        <tr><td><strong>App Linux</strong></td><td>Hecho, v2.1.0</td><td>Extensión de GNOME Shell en la barra superior, motor Electron en modo <code>--fondo</code>, instalador, icono en el dock y el comando <code>radio-taskbar</code>.</td></tr>
+        <tr><td><strong>Panel de KDE Plasma</strong></td><td>Pendiente</td><td>El mismo motor, con un applet de Plasma en el panel de KDE.</td></tr>
+        <tr><td><strong>Pacman / AUR, Flatpak y otras tiendas de Linux</strong></td><td>Pendiente</td><td>Paquetes para Arch, Flatpak/Flathub y el resto de catálogos de Linux.</td></tr>
         <tr><td><strong>Migración a Rust</strong></td><td>Después</td><td>Núcleo compartido en Rust con Tauri 2 para Windows, Linux, Android e iOS.</td></tr>
         <tr><td><strong>Migración total a Rust</strong></td><td>El final</td><td>La interfaz deja de ser web y se dibuja nativa. La última fase.</td></tr>
       </tbody>
