@@ -168,20 +168,41 @@ e a geometria. `vivo` arranca o Electron, carrega no play, muda de estação, mo
 o volume, reinicia a aplicação para ver se retoma e dá-lhe um `radio.json`
 envenenado para ver se a limpeza o corrige.
 
+## Linux (GNOME)
+
+O Radio Taskbar também funciona em Linux com GNOME. O widget da barra superior é
+uma extensão do GNOME Shell; o motor continua em Electron no modo `--fondo` (sem
+janelas, servidor local em 127.0.0.1:4875).
+
+```bash
+./instalar.sh      # extensão, ícone e comando
+radio-taskbar      # abre o painel (ou clica no ícone do dock)
+```
+
+Ao iniciar sessão não arranca nada: a app abre só quando executas
+`radio-taskbar` ou clicas no ícone.
+
 ## Roteiro
 
 A aplicação para Windows está feita e é a que se usa. O plano é levá-la a todo o
 lado, e o destino final é **Rust**.
 
 - [x] **Windows** — v2.0.0, Electron, 833 estações, 12 idiomas. Publicada aqui.
+  - [ ] **Microsoft Store** — empacotar a app para a Microsoft Store.
 - [ ] **Aplicação Android** — serviço em primeiro plano e controlos na
   notificação. Não haverá «pílula na barra» porque o Android não tem barra de
   tarefas. A música tem de continuar com o ecrã desligado.
 - [ ] **Aplicação iOS** — aplicação de áudio com controlos no centro de controlo
   e reprodução em segundo plano.
-- [ ] **Aplicação Linux** — janela flutuante sempre por cima e tray com
-  `StatusNotifierItem` / AppIndicator. O Linux não tem uma barra padrão, por isso
-  a ancoragem universal não existe e fica documentado.
+- [x] **Aplicação Linux** — extensão GNOME Shell na barra superior, motor
+  Electron em modo `--fondo`, instalador, ícone no dock e o comando
+  `radio-taskbar`. Não arranca nada ao iniciar sessão. Ver
+  [docs/LINUX.md](docs/LINUX.md).
+  - [ ] **Painel KDE Plasma** — o mesmo motor, com um applet Plasma no painel
+    do KDE.
+  - [ ] **Pacman / AUR** — publicar o pacote para distribuições Arch.
+  - [ ] **Flatpak** — pacote Flatpak que funcione em qualquer distribuição.
+  - [ ] **Outras lojas Linux** — Flathub e os restantes catálogos Linux.
 - [ ] **Migração para Rust** — quando Android, iOS e Linux estiverem de pé, o
   núcleo (catálogo, estado, definições, idiomas, áudio e ancoragem) passa para
   Rust com Tauri 2. Uma só base de código para Windows, Linux, Android e iOS.

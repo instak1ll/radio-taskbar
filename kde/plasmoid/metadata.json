@@ -1,0 +1,13 @@
+{
+  "KPlugin": {
+    "Id": "org.artem.radiotaskbar",
+    "Name": "Radio Taskbar",
+    "Description": "Píldora de radio para el panel de Plasma; habla con el motor de Radio Taskbar en 127.0.0.1:4875.",
+    "Icon": "audio-radio",
+    "Category": "Multimedia",
+    "Version": "0.1.0",
+    "License": "MIT"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "KPackageStructure": "Plasma/Applet"
+}

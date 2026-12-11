@@ -166,20 +166,40 @@ languages and the geometry. `vivo` starts Electron, presses play, changes
 station, moves the volume, restarts the app to check it resumes and feeds it a
 poisoned `radio.json` to see the sanitizer clean it.
 
+## Linux (GNOME)
+
+Radio Taskbar also runs on Linux with GNOME. The top-bar widget is a GNOME Shell
+extension; the engine stays in Electron in `--fondo` mode (no windows, local
+server on 127.0.0.1:4875).
+
+```bash
+./instalar.sh      # extension, icon and command
+radio-taskbar      # opens the panel (or click the dock icon)
+```
+
+Nothing starts at login: the app opens only when you run `radio-taskbar` or
+click the icon.
+
 ## Roadmap
 
 The Windows app is done and is the one people use. The plan is to take it
 everywhere, and the final destination is **Rust**.
 
 - [x] **Windows** — v2.0.0, Electron, 833 stations, 12 languages. Published here.
+  - [ ] **Microsoft Store** — package the app for the Microsoft Store.
 - [ ] **Android app** — foreground service and controls in the notification.
   There will be no "taskbar pill" because Android has no taskbar. The music has
   to keep playing with the screen off.
 - [ ] **iOS app** — audio app with controls in Control Center and background
   playback.
-- [ ] **Linux app** — floating always-on-top window and tray through
-  `StatusNotifierItem` / AppIndicator. Linux has no standard taskbar, so
-  universal anchoring does not exist and is documented as such.
+- [x] **Linux app** — GNOME Shell extension in the top bar, Electron engine in
+  `--fondo` mode, installer, dock icon and the `radio-taskbar` command. Nothing
+  starts at login. See [docs/LINUX.md](docs/LINUX.md).
+  - [ ] **KDE Plasma panel** — the same engine, with a Plasma applet in the KDE
+    panel.
+  - [ ] **Pacman / AUR** — publish the package for Arch-based distributions.
+  - [ ] **Flatpak** — Flatpak package that works on any distribution.
+  - [ ] **Other Linux stores** — Flathub and the rest of the Linux catalogues.
 - [ ] **Rust migration** — once Android, iOS and Linux are in one piece, the core
   (catalogue, state, settings, languages, audio and anchoring) moves to Rust with
   Tauri 2. One codebase for Windows, Linux, Android and iOS.

@@ -39,6 +39,8 @@
   "main": "src/main.mjs",
   "scripts": {
     "start": "electron .",
+    "fondo": "electron . --fondo",
+    "electron:instalar": "node node_modules/electron/install.js",
     "verificar": "node tools/verificar.mjs",
     "vivo": "node tools/vivo.mjs",
     "catalogo": "node tools/catalogo.mjs",

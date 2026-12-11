@@ -167,20 +167,40 @@ pnpm run vivo        # 113 の検査、アプリを本当に起動して
 動かし、アプリを再起動して再開を確かめ、汚した `radio.json` を渡して
 掃除が効くか見ます。
 
+## Linux (GNOME)
+
+Radio Taskbar は GNOME の Linux でも動きます。トップバーのウィジェットは
+GNOME Shell 拡張で、エンジンは Electron の `--fondo` モードのままです
+(ウィンドウなし、127.0.0.1:4875 のローカルサーバー)。
+
+```bash
+./instalar.sh      # 拡張、アイコン、コマンド
+radio-taskbar      # パネルを開く (ドックのアイコンでも可)
+```
+
+ログイン時に何も起動しません。`radio-taskbar` を実行するか、アイコンを
+クリックしたときだけアプリが開きます。
+
 ## ロードマップ
 
 Windows 版は完成していて、実際に使われているものです。
 計画はすべての環境へ持っていくことで、最終地点は **Rust** です。
 
 - [x] **Windows** — v2.0.0、Electron、833 局、12 言語。ここで公開済み。
+  - [ ] **Microsoft Store** — Microsoft Store 用にパッケージ化する。
 - [ ] **Android アプリ** — フォアグラウンドサービスと通知の操作。
   Android にタスクバーはないので「タスクバーのピル」はありません。
   画面を消しても音楽は続く必要があります。
 - [ ] **iOS アプリ** — コントロールセンターに操作があるオーディオアプリ、
   バックグラウンド再生。
-- [ ] **Linux アプリ** — 常に最前面のフローティングウィンドウと、
-  `StatusNotifierItem` / AppIndicator のトレイ。Linux に標準のタスクバーは
-  ないので、万能の貼り付けは存在せず、そのまま文書にします。
+- [x] **Linux アプリ** — トップバーの GNOME Shell 拡張、`--fondo` モードの
+  Electron エンジン、インストーラー、ドックのアイコン、`radio-taskbar`
+  コマンド。ログイン時に何も起動しません。詳しくは
+  [docs/LINUX.md](docs/LINUX.md)。
+  - [ ] **KDE Plasma パネル** — 同じエンジンで、KDE パネルの Plasma アプレット。
+  - [ ] **Pacman / AUR** — Arch 系ディストリビューション向けにパッケージを公開。
+  - [ ] **Flatpak** — どのディストリビューションでも動く Flatpak パッケージ。
+  - [ ] **その他の Linux ストア** — Flathub など Linux のカタログ。
 - [ ] **Rust への移行** — Android、iOS、Linux がそろったら、核（カタログ、
   状態、設定、言語、音声、貼り付け）を Tauri 2 で Rust に移します。
   Windows、Linux、Android、iOS で一つのコードベースに。

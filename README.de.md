@@ -172,6 +172,20 @@ die Geometrie ab. `vivo` startet Electron, drückt Play, wechselt den Sender,
 bewegt die Lautstärke, startet die App neu, um das Fortsetzen zu prüfen, und gibt
 ihr eine vergiftete `radio.json`, um zu sehen, dass die Bereinigung sie putzt.
 
+## Linux (GNOME)
+
+Radio Taskbar läuft auch unter Linux mit GNOME. Das Widget in der oberen Leiste
+ist eine GNOME-Shell-Erweiterung; der Motor bleibt in Electron im `--fondo`-Modus
+(keine Fenster, lokaler Server auf 127.0.0.1:4875).
+
+```bash
+./instalar.sh      # Erweiterung, Symbol und Befehl
+radio-taskbar      # öffnet das Panel (oder das Dock-Symbol anklicken)
+```
+
+Beim Anmelden startet nichts: die App öffnet sich nur, wenn du `radio-taskbar`
+ausführst oder auf das Symbol klickst.
+
 ## Roadmap
 
 Die Windows-App ist fertig und die, die benutzt wird. Der Plan ist, sie überall
@@ -179,14 +193,20 @@ hin zu bringen, und das Ziel ist **Rust**.
 
 - [x] **Windows** — v2.0.0, Electron, 833 Sender, 12 Sprachen. Hier
   veröffentlicht.
+  - [ ] **Microsoft Store** — die App für den Microsoft Store paketieren.
 - [ ] **Android-App** — Vordergrunddienst und Steuerung in der Benachrichtigung.
   Es wird keine „Pille in der Leiste" geben, weil Android keine Taskleiste hat.
   Die Musik muss mit ausgeschaltetem Bildschirm weiterlaufen.
 - [ ] **iOS-App** — Audio-App mit Steuerung im Kontrollzentrum und Wiedergabe im
   Hintergrund.
-- [ ] **Linux-App** — schwebendes, immer sichtbares Fenster und Tray über
-  `StatusNotifierItem` / AppIndicator. Linux hat keine Standard-Taskleiste, also
-  gibt es keine universelle Verankerung, und das wird dokumentiert.
+- [x] **Linux-App** — GNOME-Shell-Erweiterung in der oberen Leiste, Electron-Motor
+  im `--fondo`-Modus, Installer, Dock-Symbol und der Befehl `radio-taskbar`.
+  Startet beim Anmelden nichts. Siehe [docs/LINUX.md](docs/LINUX.md).
+  - [ ] **KDE-Plasma-Leiste** — derselbe Motor, mit einem Plasma-Applet in der
+    KDE-Leiste.
+  - [ ] **Pacman / AUR** — das Paket für Arch-Distributionen veröffentlichen.
+  - [ ] **Flatpak** — Flatpak-Paket, das auf jeder Distribution läuft.
+  - [ ] **Weitere Linux-Stores** — Flathub und die übrigen Linux-Kataloge.
 - [ ] **Migration zu Rust** — wenn Android, iOS und Linux stehen, wandert der
   Kern (Katalog, Zustand, Einstellungen, Sprachen, Audio und Verankerung) mit
   Tauri 2 nach Rust. Eine Codebasis für Windows, Linux, Android und iOS.

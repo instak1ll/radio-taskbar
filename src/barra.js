@@ -13,6 +13,21 @@ let volumen = 70
 let arrancado = false
 let idioma = 'es'
 
+// ---------- Red de seguridad del directo ----------
+// Un stream en directo se corta solo: la red parpadea, el servidor cierra la
+// conexion al cabo de un rato, cambia el dispositivo de audio de Windows...
+// Antes de esto el <audio> se quedaba en pausa PARA SIEMPRE y habia que darle
+// a play a mano: el usuario lo vive como "la radio se me ha pausado sola".
+// Mientras quieroSonar sea true (la quiere oir el, no la ha pausado el), un
+// vigilante vuelve a conectar con espera creciente. Una pausa a mano nunca se
+// deshace sola: pausar() apaga quieroSonar antes de tocar el audio.
+let quieroSonar = false
+let ultimoDato = 0
+let reintento = null
+let intentosReintento = 0
+const ESPERA_MAXIMA = 15000
+const SILENCIO_MAXIMO = 12000
+
 // Rastro de lo que va pasando, para que una prueba pueda decir POR QUE una
 // emisora cambio sola. Se guarda solo lo ultimo.
 const historial = []
@@ -103,9 +118,9 @@ function pintar() {
   if (document.activeElement !== el.vol) el.vol.value = String(volumen)
 }
 
-function reportar() {
-  anotar('reportar', { estacion, sonando: sonando(), volumen })
-  void puente.reportar({ estacion, sonando: sonando(), volumen })
+function reportar(motivo) {
+  anotar('reportar', { estacion, sonando: sonando(), volumen, motivo })
+  void puente.reportar({ estacion, sonando: sonando(), volumen, motivo })
 }
 
 function ponerMeta() {
@@ -121,22 +136,53 @@ function ponerMeta() {
   }
 }
 
+function pararReintento() {
+  if (reintento) { clearTimeout(reintento); reintento = null }
+}
+
+// Espera creciente: 0,7 s, 1,2 s, 2 s... hasta 15 s. Un corte de red de dos
+// segundos se recupera casi sin que se note. Un servidor caido no se martillea.
+function reintentar(motivo) {
+  if (!quieroSonar || reintento) return
+  intentosReintento += 1
+  const espera = Math.min(ESPERA_MAXIMA, 700 * Math.pow(1.7, Math.min(intentosReintento - 1, 6)))
+  anotar('reintento', { motivo, intentos: intentosReintento, espera: Math.round(espera) })
+  reintento = setTimeout(() => {
+    reintento = null
+    if (!quieroSonar) return
+    reproducir()
+  }, espera)
+}
+
 function reproducir() {
+  quieroSonar = true
   const actual = ESTACIONES[indiceValido(estacion)]
   audio.volume = volumen / 100
   audio.src = actual.url
   audio.load()
+  // Se cuenta como "recien pedido": el vigilante le da margen antes de volver
+  // a quejarse de silencio, o se pisaria con la propia carga del stream.
+  ultimoDato = Date.now()
   const promesa = audio.play()
   if (promesa && promesa.catch) {
-    promesa.catch(() => {
+    promesa.catch((error) => {
       pintar()
       reportar()
+      // Un play() rechazado no siempre dispara 'error' (pasa cuando Windows
+      // cambia de dispositivo de audio). Se pide reintento explicitamente.
+      anotar('play-rechazado', { error: String((error && error.name) || error) })
+      reintentar('play-rechazado')
     })
   }
   ponerMeta()
 }
 
 function pausar() {
+  // Primero se apaga el deseo, despues el audio: asi el evento 'pause' que
+  // dispara audio.pause() ya sabe que esta pausa la ha pedido el usuario.
+  quieroSonar = false
+  pararReintento()
+  intentosReintento = 0
   audio.pause()
   pintar()
   reportar()
@@ -285,12 +331,52 @@ document.addEventListener('keydown', (evento) => {
 
 // ---------- Eventos del audio ----------
 
-audio.addEventListener('playing', () => { pintar(); reportar() })
-audio.addEventListener('play', () => { pintar(); reportar() })
-audio.addEventListener('pause', () => { pintar(); reportar() })
+audio.addEventListener('playing', () => {
+  // Llego audio de verdad: se cerro el bucle de reintentos.
+  intentosReintento = 0
+  ultimoDato = Date.now()
+  pararReintento()
+  pintar()
+  reportar('playing')
+})
+audio.addEventListener('play', () => { pintar(); reportar('play') })
+audio.addEventListener('pause', () => {
+  // Cuidado: audio.load() (cada vez que se pide una emisora) aborta lo que
+  // sonaba y dispara un 'pause' NUESTRO. Si se tomara por un corte, se
+  // reintentaria en bucle contra un stream que solo estaba cargando. Por eso
+  // solo cuenta como externo si ha pasado un rato desde que pedimos el stream.
+  if (quieroSonar && Date.now() - ultimoDato > 2000) reintentar('pausa-externa')
+  pintar()
+  reportar('pause')
+})
 audio.addEventListener('waiting', () => { pintar() })
 audio.addEventListener('stalled', () => { pintar() })
-audio.addEventListener('error', () => { pintar(); reportar() })
+audio.addEventListener('ended', () => {
+  // Un directo no "termina" nunca: esto es el servidor cerrando la conexión.
+  reintentar('fin-del-stream')
+  pintar()
+  reportar('ended')
+})
+audio.addEventListener('error', () => {
+  reintentar('error-de-stream')
+  pintar()
+  reportar('error')
+})
+// El latido real de la conexión: mientras lleguen fotogramas de tiempo, hay datos.
+audio.addEventListener('timeupdate', () => { ultimoDato = Date.now() })
+audio.addEventListener('canplay', () => { ultimoDato = Date.now() })
+
+// Vigilante: cubre los cortes que no avisan con ningún evento. Si el usuario
+// quiere radio y llevamos SILENCIO_MAXIMO sin que entre un solo byte, se
+// vuelve a conectar. Cada 4 s, que es barato y reacciona rápido.
+// Se reprograma solo con setTimeout: la regla del proyecto veta setInterval en
+// la barra porque era lo que animaba a 1 fps, y esto no anima nada.
+function vigilarAudio() {
+  setTimeout(vigilarAudio, 4000)
+  if (!quieroSonar || reintento) return
+  if (audio.readyState < 2 && Date.now() - ultimoDato > SILENCIO_MAXIMO) reintentar('silencio')
+}
+setTimeout(vigilarAudio, 4000)
 
 if ('mediaSession' in navigator && navigator.mediaSession.setActionHandler) {
   try {

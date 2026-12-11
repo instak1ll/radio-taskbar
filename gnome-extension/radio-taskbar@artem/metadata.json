@@ -1,0 +1,8 @@
+{
+  "uuid": "radio-taskbar@artem",
+  "name": "Radio Taskbar",
+  "description": "Píldora de radio en la barra superior de GNOME: emisora actual, play/pausa y un menú con buscador, géneros, emisoras, volumen, favoritos e idiomas. Habla con el motor de Radio Taskbar en 127.0.0.1:4875.",
+  "shell-version": ["50"],
+  "version": 1,
+  "url": "https://github.com/instak1ll/radio-taskbar"
+}

@@ -1,0 +1,683 @@
+/* Radio Taskbar · extension de GNOME Shell.
+ *
+ * Dos piezas, copiadas de la app:
+ *   .rt-pill-*  -> barra.html reducida a los 24 px de la barra de Ubuntu.
+ *   .rt-*       -> panel.html (475x640) tal cual.
+ *
+ * St no soporta gradientes de tres paradas, dos fondos radiales ni animaciones
+ * CSS; eso se dibuja/anima en extension.js. El resto de colores, tamanos,
+ * radios, margenes y pesos sale de panel.html y barra.html.
+ */
+
+/* =====================================================================
+   Pildora (barra.html a 24 px)
+   ===================================================================== */
+
+.rt-pill-button {
+    padding: 0;
+    margin: 0 3px;
+    -natural-hpadding: 0;
+    -minimum-hpadding: 0;
+}
+
+.rt-pill {
+    width: 191px;
+    height: 24px;
+    border-radius: 6px;
+    padding: 0 3px;
+    background-color: rgba(13, 17, 23, 0.94);
+    border: 1px solid #30363d;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.5);
+}
+
+.rt-pill-button:hover .rt-pill {
+    background-color: rgba(33, 38, 45, 0.98);
+    border-color: #3d444d;
+}
+
+.rt-pill-button:active .rt-pill {
+    background-color: rgba(48, 54, 61, 0.98);
+}
+
+.rt-pill-button.rt-offline {
+    opacity: 0.55;
+}
+
+.rt-play-mini {
+    width: 18px;
+    height: 18px;
+    background-color: transparent;
+    border-radius: 5px;
+    padding: 0;
+    border: 0;
+    background-gradient-direction: vertical;
+    background-gradient-start: #7c5cff;
+    background-gradient-end: #22d3ee;
+    box-shadow: 0 2px 10px 0 rgba(94, 120, 255, 0.35);
+}
+
+.rt-play-mini:hover {
+    background-gradient-start: #8d72ff;
+    background-gradient-end: #4bdcf0;
+}
+
+.rt-play-mini:active {
+    background-gradient-start: #6b4ce8;
+    background-gradient-end: #19bfd6;
+}
+
+.rt-play-mini-icon {
+    icon-size: 11px;
+    color: #0b0b16;
+}
+
+.rt-latido-barra {
+    width: 3px;
+    height: 13px;
+    border-radius: 2px;
+    background-gradient-direction: vertical;
+    background-gradient-start: #7dd3fc;
+    background-gradient-end: #b79dff;
+}
+
+.rt-pill-nombre-caja {
+    width: 24px;
+    height: 24px;
+}
+
+.rt-pill-nombre-pista {
+    height: 24px;
+}
+
+.rt-pill-nombre {
+    font-size: 11px;
+    font-weight: 600;
+    color: #f0f6fc;
+    letter-spacing: 0.1px;
+}
+
+.rt-mini {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+}
+
+.rt-mini-icon {
+    icon-size: 12px;
+    color: #c9d1d9;
+}
+
+.rt-mini:hover {
+    background-color: #30363d;
+}
+
+.rt-mini:hover .rt-mini-icon {
+    color: #f0f6fc;
+}
+
+.rt-pill-volumen {
+    width: 52px;
+}
+
+.rt-pill-vol-icon {
+    icon-size: 12px;
+    color: #8b949e;
+}
+
+/* =====================================================================
+   Desplegable: el panel de la app
+   ===================================================================== */
+
+/* El PopupMenu de GNOME trae fondo, borde, padding y flecha. La tarjeta de
+   panel.html es la que se ve; el resto se neutraliza. La flecha se apaga con
+   los valores de BoxPointer a cero. */
+.popup-menu-content.rt-menu {
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    min-width: 0;
+}
+
+.popup-menu.rt-popup {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.rt-popup {
+    -arrow-border-width: 0px;
+    -arrow-border-color: transparent;
+    -arrow-background-color: transparent;
+    -arrow-base: 0px;
+    /* No dibuja flecha (borde y base a cero), pero deja 8 px de margen con el
+       borde de la pantalla: el panel de 475 px no puede quedar pegado al borde. */
+    -arrow-rise: 8px;
+    -arrow-border-radius: 0px;
+    -boxpointer-gap: 4px;
+}
+
+.rt-panel {
+    width: 475px;
+    height: 640px;
+    border-radius: 18px;
+    /* St dibuja el fondo base aunque el DrawingArea de los brillos falle: sin
+       esto el panel salia transparente y se veia el escritorio por debajo. */
+    background-color: #0a0a13;
+    box-shadow: none;
+}
+
+.rt-fondo-solido {
+    background-color: #0a0a13;
+    border-radius: 18px;
+}
+
+.rt-fondo {
+    background-color: transparent;
+}
+
+.rt-cabecera {
+    padding: 16px 18px 12px;
+}
+
+.rt-marca-nombre {
+    font-size: 14.5px;
+    font-weight: 650;
+    color: #f3f0ff;
+    letter-spacing: 0.2px;
+}
+
+.rt-marca-sub {
+    font-size: 11px;
+    color: #a39cbd;
+    margin-top: 1px;
+}
+
+.rt-acciones {
+    padding-top: 1px;
+}
+
+.rt-icono-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.rt-icono-btn-icon {
+    icon-size: 13px;
+    color: #a39cbd;
+}
+
+.rt-icono-btn:hover {
+    background-color: rgba(255, 255, 255, 0.085);
+    color: #f3f0ff;
+}
+
+.rt-icono-btn:hover .rt-icono-btn-icon {
+    color: #f3f0ff;
+}
+
+.rt-icono-btn.rt-activo {
+    background-color: rgba(255, 255, 255, 0.085);
+    border-color: rgba(183, 157, 255, 0.5);
+    color: #f3f0ff;
+}
+
+.rt-icono-btn.rt-activo .rt-icono-btn-icon {
+    color: #f3f0ff;
+}
+
+/* Ahora suena */
+.rt-ahora {
+    padding: 0 18px 14px;
+}
+
+.rt-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 2.2px;
+    color: #f0abfc;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.rt-eco-barra {
+    width: 4px;
+    height: 26px;
+    border-radius: 2px;
+    background-gradient-direction: vertical;
+    background-gradient-start: #7dd3fc;
+    background-gradient-end: #b79dff;
+}
+
+.rt-ahora-fila {
+    min-height: 26px;
+}
+
+.rt-nombre {
+    font-size: 17px;
+    font-weight: 650;
+    color: #f3f0ff;
+    letter-spacing: -0.3px;
+}
+
+.rt-etiqueta {
+    font-size: 11px;
+    color: #a39cbd;
+    margin-top: 3px;
+}
+
+.rt-estado-fila {
+    margin-top: 8px;
+}
+
+.rt-punto {
+    width: 7px;
+    height: 7px;
+    border-radius: 3.5px;
+    background-color: #6b6780;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04);
+}
+
+.rt-punto.rt-punto-ok {
+    background-color: #86efac;
+}
+
+.rt-estado-texto {
+    font-size: 11px;
+    color: #a39cbd;
+}
+
+/* Volumen */
+.rt-volumen {
+    padding: 0 18px 12px;
+}
+
+.rt-volumen-icon {
+    icon-size: 15px;
+    color: #a39cbd;
+}
+
+.rt-deslizador {
+    background-color: transparent;
+}
+
+/* Navegacion */
+.rt-navegacion {
+    padding: 8px 14px 9px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.rt-volver {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.rt-volver:hover {
+    background-color: rgba(255, 255, 255, 0.085);
+}
+
+.rt-volver-flecha {
+    font-size: 16px;
+    color: #f3f0ff;
+    padding-bottom: 2px;
+}
+
+.rt-rotulo {
+    font-size: 10.5px;
+    letter-spacing: 1.6px;
+    font-weight: 700;
+    color: #f3f0ff;
+}
+
+.rt-cuenta {
+    font-size: 10px;
+    color: #6f6a84;
+}
+
+.rt-buscar-caja {
+    width: 104px;
+    min-width: 104px;
+    max-width: 104px;
+    height: 24px;
+    min-height: 24px;
+    max-height: 24px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.rt-buscar-caja.rt-buscar-caja-focus {
+    border-color: rgba(183, 157, 255, 0.5);
+    background-color: rgba(255, 255, 255, 0.085);
+}
+
+.rt-buscar {
+    width: 104px;
+    height: 24px;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    color: #f3f0ff;
+    font-size: 11px;
+    padding: 0 8px;
+    box-shadow: none;
+}
+
+.rt-buscar:focus {
+    border: none;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.rt-buscar StLabel.hint-text {
+    color: #6f6a84;
+}
+
+/* Rejilla y tarjetas */
+.rt-scroll {
+    padding: 0;
+}
+
+.rt-rejilla {
+    padding: 4px 12px 14px;
+}
+
+.rt-fila-tarjetas {
+    margin-bottom: 8px;
+}
+
+.rt-tarjeta {
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
+    padding: 10px 11px;
+    background-color: rgba(255, 255, 255, 0.05);
+    min-height: 74px;
+}
+
+.rt-tarjeta:hover {
+    background-color: rgba(255, 255, 255, 0.085);
+}
+
+.rt-tarjeta:active {
+    background-color: rgba(255, 255, 255, 0.11);
+}
+
+.rt-tag {
+    font-size: 8.5px;
+    letter-spacing: 1.2px;
+    font-weight: 700;
+    color: #7dd3fc;
+}
+
+.rt-tag-genero {
+    color: #f0abfc;
+}
+
+.rt-tarjeta-titulo {
+    font-size: 12.5px;
+    font-weight: 640;
+    color: #f3f0ff;
+    margin-top: 4px;
+}
+
+.rt-tarjeta-ejemplos {
+    font-size: 10.5px;
+    color: #a39cbd;
+    margin-top: 3px;
+}
+
+.rt-tarjeta-descripcion {
+    font-size: 10.5px;
+    color: #a39cbd;
+    margin-top: 3px;
+}
+
+.rt-tarjeta.rt-activa {
+    border-color: rgba(183, 157, 255, 0.55);
+    background-gradient-direction: vertical;
+    background-gradient-start: rgba(124, 92, 255, 0.22);
+    background-gradient-end: rgba(34, 211, 238, 0.06);
+}
+
+.rt-tarjeta.rt-favoritos {
+    border-color: rgba(255, 77, 109, 0.32);
+}
+
+.rt-tarjeta.rt-suena {
+    border-color: rgba(125, 211, 252, 0.38);
+}
+
+.rt-punto-tarjeta {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+}
+
+.rt-punto-cian {
+    background-color: #7dd3fc;
+    box-shadow: 0 0 10px 0 #7dd3fc;
+}
+
+.rt-punto-magenta {
+    background-color: #f0abfc;
+    box-shadow: 0 0 10px 0 #f0abfc;
+}
+
+.rt-corazon {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+}
+
+.rt-corazon-marca {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.36);
+}
+
+.rt-corazon:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.rt-corazon:hover .rt-corazon-marca {
+    color: #f0abfc;
+}
+
+.rt-corazon-on {
+    color: #ff4d6d;
+}
+
+.rt-corazon:hover .rt-corazon-on {
+    color: #ff4d6d;
+}
+
+.rt-mas {
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 9px;
+    margin-bottom: 8px;
+    min-height: 0;
+}
+
+.rt-mas:hover {
+    background-color: rgba(255, 255, 255, 0.085);
+}
+
+.rt-mas-texto {
+    font-size: 11px;
+    font-weight: 640;
+    color: #7dd3fc;
+}
+
+.rt-vacio {
+    padding: 18px 6px;
+    color: #a39cbd;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* =====================================================================
+   Ajustes (panel.html #ajustesPanel)
+   ===================================================================== */
+
+.rt-ajustes {
+    padding: 2px 14px 16px;
+}
+
+.rt-ajuste {
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 11px 12px;
+    margin-bottom: 8px;
+}
+
+.rt-ajuste-titulo {
+    font-size: 12.5px;
+    font-weight: 640;
+    color: #f3f0ff;
+}
+
+.rt-ajuste-detalle {
+    font-size: 10.5px;
+    color: #a39cbd;
+    margin-top: 2px;
+}
+
+.rt-select {
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 8px;
+    padding: 5px 7px;
+    background-color: #15131f;
+    min-width: 120px;
+    max-width: 190px;
+}
+
+.rt-select:hover {
+    border-color: rgba(183, 157, 255, 0.5);
+}
+
+.rt-select-texto {
+    font-size: 11.5px;
+    color: #f3f0ff;
+}
+
+.rt-select-flecha {
+    font-size: 12px;
+    color: #a39cbd;
+}
+
+.rt-opciones {
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    padding: 4px;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.rt-menu-idiomas {
+    width: 150px;
+    height: 200px;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 8px;
+    background-color: #15131f;
+    padding: 4px;
+}
+
+.rt-menu-idiomas-scroll {
+    background-color: transparent;
+}
+
+.rt-opcion {
+    border-radius: 6px;
+    padding: 6px 8px;
+    border: 0;
+    background-color: transparent;
+}
+
+.rt-opcion:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.rt-opcion.rt-opcion-activa {
+    background-color: rgba(124, 92, 255, 0.22);
+}
+
+.rt-opcion-texto {
+    font-size: 11.5px;
+    color: #f3f0ff;
+}
+
+.rt-check {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background-color: transparent;
+    padding: 0;
+}
+
+.rt-check.rt-check-on {
+    border-color: #b79dff;
+    background-color: #b79dff;
+}
+
+.rt-check-icono {
+    icon-size: 11px;
+    color: #15131f;
+}
+
+.rt-acerca {
+    margin-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    padding-top: 10px;
+}
+
+.rt-acerca-titulo {
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    color: #a39cbd;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.rt-acerca-linea {
+    padding: 2px 0;
+}
+
+.rt-acerca-rotulo {
+    font-size: 11px;
+    color: #a39cbd;
+}
+
+.rt-acerca-valor {
+    font-size: 11px;
+    color: #f3f0ff;
+    font-weight: 600;
+}
+
+/* El tema del shell pinta su propio fondo de boton al pasar el raton o al
+   abrir el menu (el rectangulo que salia detras de la pildora). Aqui solo
+   manda la pildora: el boton se queda transparente y sin sombra. */
+.panel-button.rt-pill-button,
+.panel-button.rt-pill-button:hover,
+.panel-button.rt-pill-button:active,
+.panel-button.rt-pill-button:checked,
+.panel-button.rt-pill-button:focus {
+    background-color: transparent;
+    box-shadow: none;
+}

@@ -14,14 +14,21 @@ import { fileURLToPath } from 'node:url'
 import {
   ALTO_BARRA, ANCHO_PANEL, ALTO_PANEL, HUECO, TOTAL,
   anchoBarra, datosUI, estadoPorDefecto, estacionDe, idiomaEfectivo, indicePorUrl, indiceValido, migrarIndice, sanearAjustes, sanearEstado,
-  alternarFavorito
+  alternarFavorito, volumenValido, CATALOGO_GENEROS
 } from './logica.mjs'
-import { resolverIdioma, textos } from './idiomas.mjs'
+import { resolverIdioma, textos, nombreGenero, etiquetaEstacion, descripcionEstacion } from './idiomas.mjs'
 import { crearVigilante, hwndDe } from './vigilante.mjs'
+import { crearServidor } from './servidor.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const RUTA_VIGILANTE = path.join(__dirname, '..', 'build', 'vigilante.exe')
 const ANCHO_POMODORO = 430
+
+// En Linux (o con --fondo) la app no intenta anclarse a Shell_TrayWnd: no hay
+// barra de tareas de Windows que anclar. El motor queda sin ventanas visibles y
+// la UI la pone la extension de GNOME (o el applet de Plasma) por HTTP.
+const MODO_FONDO = process.argv.includes('--fondo') || process.platform === 'linux'
+const PUERTO_SERVIDOR = Number(process.env.RADIO_PUERTO) || 4875
 
 // Las pruebas viven en su propio cajon: no tocan la radio del usuario.
 if (process.env.RADIO_DATOS) app.setPath('userData', path.resolve(process.env.RADIO_DATOS))
@@ -39,6 +46,7 @@ let cerrando = false
 let ultimoCierre = 0
 let vigilante = null
 let ultimoVigilante = null
+let servidorLocal = null
 let ocultoPorJuego = false
 let ocultoPorUsuario = false
 // Solo para las pruebas (RADIO_DATOS): fuerza el estado de "tapada por un
@@ -609,6 +617,40 @@ function actualizarBandeja() {
 
 // ---------- Mandos ----------
 
+// El estado que se manda a las ventanas Electron (barra/panel) y, en modo
+// fondo, tambien a la ventana oculta del audio.
+function enviarEstadoUI(ui) {
+  if (ventanaPanel && !ventanaPanel.isDestroyed()) ventanaPanel.webContents.send('estado', ui)
+  if (ventanaBarra && !ventanaBarra.isDestroyed()) ventanaBarra.webContents.send('estado', ui)
+}
+
+function aplicarAjuste(clave, valor) {
+  // Solo se tocan las claves conocidas, y cada valor pasa por el saneado.
+  if (typeof clave !== 'string') return { ok: false, motivo: 'ajuste-invalido' }
+  estado.ajustes = sanearAjustes({ ...estado.ajustes, [clave]: valor })
+  guardarPronto()
+  actualizarBandeja()
+  const ui = interfazUI({ catalogo: false })
+  enviarEstadoUI(ui)
+  registrar(`ajuste ${clave} = ${JSON.stringify(estado.ajustes[clave])} · idioma ${idiomaActual()}`)
+  return { ok: true, ajustes: estado.ajustes, idioma: idiomaActual() }
+}
+
+function aplicarFavorito(indice) {
+  // El panel manda el indice; aqui se guarda por URL. Un indice inventado no
+  // puede convertir en favorita la emisora 0: se rechaza tal cual.
+  if (!Number.isInteger(indice) || indice < 0 || indice >= TOTAL) {
+    return { ok: false, motivo: 'indice-invalido' }
+  }
+  const emisora = estacionDe(indice)
+  estado.favoritos = alternarFavorito(estado.favoritos, emisora.url)
+  guardarPronto()
+  const ui = interfazUI({ catalogo: false })
+  enviarEstadoUI(ui)
+  registrar(`${estado.favoritos.includes(emisora.url) ? 'favorito anadido' : 'favorito quitado'}: ${emisora.nombre}`)
+  return { ok: true, favoritos: ui.favoritos }
+}
+
 // Todo lo que cambia el audio pasa por aqui y acaba en la barra, que es quien
 // tiene el <audio>. Cuando la barra aplica el cambio, avisa con 'reportar'.
 function mandar(tipo, datos) {
@@ -630,10 +672,164 @@ function aplicarReporte(datos) {
   actualizarBandeja()
   // El catalogo entero no viaja en cada cambio: son 833 emisoras y el
   // deslizador de volumen manda decenas de avisos por segundo.
+  enviarEstadoUI(interfazUI({ catalogo: false }))
+  // El motivo lo manda la barra ('error', 'pause', 'ended', 'playing'...): sin el,
+  // mañana no se distingue una pausa a mano de un stream que se cayo.
+  const porque = datos.motivo ? ` · motivo ${datos.motivo}` : ''
+  registrar(`emisora ${estado.estacion} ${estado.sonando ? 'sonando' : 'en pausa'} · volumen ${estado.volumen}${porque}`)
+}
+
+// ---------- Servidor local (modo --fondo) ----------
+
+function datosServidor() {
   const ui = interfazUI({ catalogo: false })
-  if (ventanaPanel && !ventanaPanel.isDestroyed()) ventanaPanel.webContents.send('estado', ui)
-  if (ventanaBarra && !ventanaBarra.isDestroyed()) ventanaBarra.webContents.send('estado', ui)
-  registrar(`emisora ${estado.estacion} ${estado.sonando ? 'sonando' : 'en pausa'} · volumen ${estado.volumen}`)
+  return {
+    ...ui,
+    textos: textos(ui.idioma),
+    generoNombres: Object.fromEntries(CATALOGO_GENEROS.map((g) => [g.id, nombreGenero(ui.idioma, g.id)])),
+    plataforma: process.platform,
+    modo: 'fondo',
+    servidor: { puerto: PUERTO_SERVIDOR }
+  }
+}
+
+function datosCatalogoServidor() {
+  const ui = interfazUI({ catalogo: true })
+  // La extension del shell no lleva el diccionario de idiomas: recibe las
+  // etiquetas y descripciones ya traducidas, igual que las pinta panel.js.
+  const emisoras = ui.emisoras.map((e) => ({
+    ...e,
+    etiqueta: etiquetaEstacion(ui.idioma, e.etiqueta),
+    descripcion: descripcionEstacion(ui.idioma, e)
+  }))
+  return {
+    emisoras,
+    generos: CATALOGO_GENEROS.map((g) => ({ id: g.id, total: g.total, nombre: nombreGenero(ui.idioma, g.id) })),
+    total: ui.total,
+    fechaCatalogo: ui.fechaCatalogo,
+    idioma: ui.idioma,
+    idiomas: ui.idiomas,
+    favoritos: ui.favoritos,
+    textos: textos(ui.idioma)
+  }
+}
+
+function accionServidor(accion, datos = {}) {
+  if (!estado) return { ok: false, motivo: 'sin-estado' }
+  switch (accion) {
+    case 'estado': return { ok: true }
+    // En el motor de fondo el <audio> entiende 'reproducir' y 'pausar' sin
+    // ambiguedad; 'alternar' se queda para el boton unico de la UI.
+    // El estado se apunta en el acto para que la pildora no parpadee durante
+    // el viaje de ida y vuelta; el 'reportar' del motor lo confirma despues.
+    case 'play': {
+      const resultado = mandar('reproducir')
+      if (resultado.ok) {
+        estado.sonando = true
+        guardarPronto()
+        enviarEstadoUI(interfazUI({ catalogo: false }))
+      }
+      return resultado
+    }
+    case 'pausa': {
+      const resultado = mandar('pausar')
+      if (resultado.ok) {
+        estado.sonando = false
+        guardarPronto()
+        enviarEstadoUI(interfazUI({ catalogo: false }))
+      }
+      return resultado
+    }
+    case 'alternar': {
+      const resultado = mandar('play-pausa')
+      if (resultado.ok) {
+        estado.sonando = !estado.sonando
+        guardarPronto()
+        enviarEstadoUI(interfazUI({ catalogo: false }))
+      }
+      return resultado
+    }
+    case 'siguiente': return mandar('siguiente')
+    case 'anterior': return mandar('anterior')
+    case 'elegir': {
+      const indice = Number(datos.indice)
+      if (!Number.isInteger(indice) || indice < 0 || indice >= TOTAL) {
+        return { ok: false, motivo: 'indice-invalido' }
+      }
+      estado.estacion = indice
+      estado.url = estacionDe(indice).url
+      guardarPronto()
+      const resultado = mandar('elegir', { indice })
+      return { ...resultado, estacion: indice }
+    }
+    case 'volumen': {
+      const valor = volumenValido(datos.valor)
+      estado.volumen = valor
+      guardarPronto()
+      enviarEstadoUI(interfazUI({ catalogo: false }))
+      const resultado = mandar('volumen', { valor })
+      return { ...resultado, volumen: valor }
+    }
+    case 'favorito': return aplicarFavorito(Number(datos.indice))
+    case 'ajustes': return aplicarAjuste(datos.clave, datos.valor)
+    case 'idioma': return aplicarAjuste('idioma', datos.idioma)
+    default: return { ok: false, motivo: 'accion-desconocida' }
+  }
+}
+
+// Ventana oculta que solo existe para que Chromium tenga un <audio> real. Sin
+// una ventana no hay reproduccion: el proceso principal de Electron no tiene
+// motor de audio propio.
+function crearAudioFondo() {
+  ventanaBarra = new BrowserWindow({
+    width: 320,
+    height: 120,
+    show: false,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    hasShadow: false,
+    backgroundColor: '#00000000',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      sandbox: false,
+      backgroundThrottling: false,
+      spellcheck: false
+    }
+  })
+  ventanaBarra.loadURL('radio://app/fondo.html')
+  ventanaBarra.webContents.on('did-finish-load', () => registrar('motor de audio de fondo listo'))
+  ventanaBarra.webContents.on('render-process-gone', (_evento, detalle) => {
+    registrar(`renderer del motor caido: ${detalle && detalle.reason}`)
+    if (ventanaBarra && !ventanaBarra.isDestroyed()) ventanaBarra.reload()
+  })
+  ventanaBarra.on('closed', () => {
+    ventanaBarra = null
+    if (!cerrando) void salir()
+  })
+}
+
+async function iniciarServidorLocal() {
+  servidorLocal = crearServidor({
+    puerto: PUERTO_SERVIDOR,
+    alEstado: datosServidor,
+    alCatalogo: datosCatalogoServidor,
+    alAccion: accionServidor,
+    registrar
+  })
+  try {
+    await servidorLocal.escuchar()
+  } catch (error) {
+    servidorLocal = null
+    registrar(`servidor: no se pudo abrir 127.0.0.1:${PUERTO_SERVIDOR}: ${error && error.message ? error.message : error}`)
+    console.error(`Radio Taskbar: no se pudo abrir el puerto ${PUERTO_SERVIDOR}:`, error)
+  }
 }
 
 async function salir() {
@@ -649,6 +845,10 @@ async function salir() {
   }
   if (vigilante) vigilante.cerrar()
   if (bandeja) bandeja.destroy()
+  if (servidorLocal) {
+    try { await servidorLocal.cerrar() } catch { }
+    servidorLocal = null
+  }
   app.quit()
 }
 
@@ -722,35 +922,10 @@ ipcMain.handle('mando', (_evento, tipo, datos) => {
     case 'panel:cerrar': cerrarPanel(true); return { ok: true }
     case 'panel:alternar': alternarPanel(); return { ok: true }
     case 'ajustes': {
-      // Solo se tocan las claves conocidas, y cada valor pasa por el saneado.
-      if (!datos || typeof datos !== 'object' || typeof datos.clave !== 'string') {
-        return { ok: false, motivo: 'ajuste-invalido' }
-      }
-      estado.ajustes = sanearAjustes({ ...estado.ajustes, [datos.clave]: datos.valor })
-      guardarPronto()
-      actualizarBandeja()
-      const ui = interfazUI({ catalogo: false })
-      if (ventanaPanel && !ventanaPanel.isDestroyed()) ventanaPanel.webContents.send('estado', ui)
-      if (ventanaBarra && !ventanaBarra.isDestroyed()) ventanaBarra.webContents.send('estado', ui)
-      registrar(`ajuste ${datos.clave} = ${JSON.stringify(estado.ajustes[datos.clave])} · idioma ${idiomaActual()}`)
-      return { ok: true, ajustes: estado.ajustes, idioma: idiomaActual() }
+      if (!datos || typeof datos !== 'object') return { ok: false, motivo: 'ajuste-invalido' }
+      return aplicarAjuste(datos.clave, datos.valor)
     }
-    case 'favorito': {
-      // El panel manda el indice; aqui se guarda por URL. Un indice inventado
-      // no puede convertir en favorita la emisora 0: se rechaza tal cual.
-      const indice = Number(datos && datos.indice)
-      if (!Number.isInteger(indice) || indice < 0 || indice >= TOTAL) {
-        return { ok: false, motivo: 'indice-invalido' }
-      }
-      const emisora = estacionDe(indice)
-      estado.favoritos = alternarFavorito(estado.favoritos, emisora.url)
-      guardarPronto()
-      const ui = interfazUI({ catalogo: false })
-      if (ventanaPanel && !ventanaPanel.isDestroyed()) ventanaPanel.webContents.send('estado', ui)
-      if (ventanaBarra && !ventanaBarra.isDestroyed()) ventanaBarra.webContents.send('estado', ui)
-      registrar(`${estado.favoritos.includes(emisora.url) ? 'favorito anadido' : 'favorito quitado'}: ${emisora.nombre}`)
-      return { ok: true, favoritos: ui.favoritos }
-    }
+    case 'favorito': return aplicarFavorito(Number(datos && datos.indice))
     case 'play-pausa':
     case 'siguiente':
     case 'anterior':
@@ -839,7 +1014,10 @@ if (!bloqueo) {
   app.quit()
 } else {
   app.on('second-instance', () => {
-    // Ha vuelto a pulsar el icono: quiere verla.
+    // En modo fondo no hay barra visible que enseñar: el motor ya esta vivo y
+    // la UI es la extension del shell. En Windows, volver a pulsar el icono
+    // sigue queriendo decir "enseñala".
+    if (MODO_FONDO) return
     mostrarBarra(true)
   })
 
@@ -851,6 +1029,15 @@ if (!bloqueo) {
     registrar(`idioma del sistema: ${app.getLocale()} -> ${idiomaSistema}`)
     await cargarEstado()
     registrarProtocolo()
+    if (MODO_FONDO) {
+      // Linux/GNOME: no se crea barra visible, ni bandeja, ni vigilante.exe.
+      // Solo el motor de audio oculto y el servidor local para la extension.
+      crearAudioFondo()
+      await iniciarServidorLocal()
+      registrar(`app iniciada en modo fondo (${process.platform}) · puerto ${PUERTO_SERVIDOR}`)
+      registrar(`features apagadas: ${app.commandLine.getSwitchValue('disable-features') || '(ninguna)'}`)
+      return
+    }
     crearBarra()
     crearBandeja()
     registrar('app iniciada')

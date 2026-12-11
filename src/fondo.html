@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src https: http:; connect-src https: http:">
+<title>Radio Taskbar · motor</title>
+<style>
+    html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+</style>
+</head>
+<body>
+<!-- En el modo --fondo esta ventana no se ve: solo existe para que Chromium
+     tenga un <audio> real. La UI vive en la extension del shell. -->
+<audio id="audio" preload="none"></audio>
+<script type="module" src="fondo.js"></script>
+</body>
+</html>

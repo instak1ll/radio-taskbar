@@ -157,18 +157,35 @@ pnpm run vivo        # 113 项检查，真的把程序跑起来
 `vivo` 启动 Electron，按播放、换电台、调音量，重启程序看它是否接着放，
 还塞给它一个被污染的 `radio.json`，看清理有没有修好。
 
+## Linux (GNOME)
+
+Radio Taskbar 也能在 GNOME 的 Linux 上运行。顶部栏的小组件是 GNOME Shell
+扩展，引擎仍是 Electron 的 `--fondo` 模式（无窗口，127.0.0.1:4875 本地服务）。
+
+```bash
+./instalar.sh      # 扩展、图标和命令
+radio-taskbar      # 打开面板（或点程序坞里的图标）
+```
+
+登录时不启动任何东西：只有运行 `radio-taskbar` 或点击图标时才会打开。
+
 ## 路线图
 
 Windows 版已经做完，也是大家在用的那个。计划是把它带到所有平台，
 最终目标是 **Rust**。
 
 - [x] **Windows** — v2.0.0，Electron，833 个电台，12 种语言。已在这里发布。
+  - [ ] **Microsoft Store** — 打包上架 Microsoft Store。
 - [ ] **Android 应用** — 前台服务和通知里的控制按钮。
   不会有"任务栏胶囊"，因为 Android 没有任务栏。熄屏后音乐要继续放。
 - [ ] **iOS 应用** — 音频应用，控制中心里放按钮，支持后台播放。
-- [ ] **Linux 应用** — 一直置顶的浮动窗口，托盘走
-  `StatusNotifierItem` / AppIndicator。Linux 没有标准任务栏，
-  所以不存在通用挂载，这一点会写清楚。
+- [x] **Linux 应用** — 顶部栏的 GNOME Shell 扩展、`--fondo` 模式的 Electron
+  引擎、安装器、程序坞图标和 `radio-taskbar` 命令。登录时不启动任何东西。
+  详见 [docs/LINUX.md](docs/LINUX.md)。
+  - [ ] **KDE Plasma 面板** — 同一个引擎，KDE 面板里的 Plasma 小程序。
+  - [ ] **Pacman / AUR** — 为 Arch 系发行版发布软件包。
+  - [ ] **Flatpak** — 能在任何发行版上运行的 Flatpak 包。
+  - [ ] **其他 Linux 商店** — Flathub 及其余 Linux 目录。
 - [ ] **迁移到 Rust** — 等 Android、iOS 和 Linux 都齐了，
   内核（目录、状态、设置、语言、音频和挂载）用 Tauri 2 迁到 Rust。
   Windows、Linux、Android 和 iOS 共用一套代码。

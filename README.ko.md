@@ -163,19 +163,38 @@ pnpm run vivo        # 113개 검사, 앱을 실제로 띄워서
 앱을 다시 시작해 이어지는지 보고, 망가뜨린 `radio.json`을 넣어 정리가 되는지
 확인합니다.
 
+## Linux (GNOME)
+
+Radio Taskbar는 GNOME이 있는 Linux에서도 됩니다. 상단 바 위젯은 GNOME Shell
+확장이고, 엔진은 Electron `--fondo` 모드 그대로입니다 (창 없음, 127.0.0.1:4875
+로컬 서버).
+
+```bash
+./instalar.sh      # 확장, 아이콘, 명령
+radio-taskbar      # 패널 열기 (독 아이콘을 눌러도 됨)
+```
+
+로그인할 때 아무것도 시작되지 않습니다. `radio-taskbar`를 실행하거나 아이콘을
+누를 때만 앱이 열립니다.
+
 ## 로드맵
 
 Windows 앱은 완성되었고 실제로 쓰는 버전입니다.
 계획은 모든 곳으로 가져가는 것이고, 마지막 목적지는 **Rust**입니다.
 
 - [x] **Windows** — v2.0.0, Electron, 833개 방송국, 12개 언어. 여기 공개됨.
+  - [ ] **Microsoft Store** — Microsoft Store용으로 패키징.
 - [ ] **Android 앱** — 포그라운드 서비스와 알림의 조작 버튼.
   Android에 작업 표시줄이 없으므로 "작업 표시줄 알약"은 없습니다.
   화면이 꺼져도 음악은 계속 나와야 합니다.
 - [ ] **iOS 앱** — 제어 센터에 조작이 있는 오디오 앱, 백그라운드 재생.
-- [ ] **Linux 앱** — 항상 위에 뜨는 떠 있는 창과
-  `StatusNotifierItem` / AppIndicator 트레이. Linux에는 표준 작업 표시줄이
-  없으므로 보편적인 붙이기는 존재하지 않고, 그대로 문서에 적습니다.
+- [x] **Linux 앱** — 상단 바의 GNOME Shell 확장, `--fondo` 모드 Electron
+  엔진, 설치 프로그램, 독 아이콘, `radio-taskbar` 명령. 로그인할 때 아무것도
+  시작되지 않습니다. 자세히는 [docs/LINUX.md](docs/LINUX.md).
+  - [ ] **KDE Plasma 패널** — 같은 엔진으로 KDE 패널의 Plasma 애플릿.
+  - [ ] **Pacman / AUR** — Arch 계열 배포판용 패키지 공개.
+  - [ ] **Flatpak** — 어떤 배포판에서도 되는 Flatpak 패키지.
+  - [ ] **다른 Linux 스토어** — Flathub와 나머지 Linux 카탈로그.
 - [ ] **Rust로 이전** — Android, iOS, Linux가 갖춰지면 핵심(목록, 상태, 설정,
   언어, 오디오, 붙이기)을 Tauri 2로 Rust로 옮깁니다.
   Windows, Linux, Android, iOS가 하나의 코드베이스로.
